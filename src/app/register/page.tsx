@@ -1,124 +1,152 @@
 import React from 'react';
 import Link from 'next/link';
-import { COURSE_CATALOG, formatInr } from '@/lib/register/courses';
+import type { Metadata } from 'next';
+import { COURSE_LIST } from '@/lib/register/courses';
+import { CourseIllustration } from '@/components/register/CourseIllustration';
+
+export const metadata: Metadata = {
+  title: 'Choose your course. · Lenienttree Academy',
+  description:
+    'Live classes taught by founders and mentors. Pick a course, see what you will learn, then register for the next batch.',
+};
 
 export default function CourseSelectionPage() {
+  const enrollmentSteps = [
+    {
+      num: '01',
+      text: 'Pick a course and read the syllabus.',
+    },
+    {
+      num: '02',
+      text: 'Register with your details and choose a batch.',
+    },
+    {
+      num: '03',
+      text: 'Pay ₹1,000 to hold your seat, or pay more now.',
+    },
+    {
+      num: '04',
+      text: 'Get your joining letter and receipt by email.',
+    },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#F5EFE3] text-[#19181D]">
-      {/* Header */}
+    <div className="min-h-screen bg-[#F5EFE3] text-[#19181D] selection:bg-[#FE6500] selection:text-white">
+      {/* Top Minimal Header */}
       <header className="border-b border-[#19181D]/15 bg-[#F5EFE3] sticky top-0 z-30">
-        <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="w-8 h-8 bg-[#FE6500] text-white font-bold flex items-center justify-center">
-              L
+        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-3 group">
+            <span className="w-8 h-8 bg-[#FE6500] text-white flex items-center justify-center">
+              <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current" aria-hidden="true">
+                <path d="M7 4v13h10v3H4V4h3zm7.5 1c2.5 0 4.5 2 4.5 4.5 0 2.1-1.4 3.9-3.4 4.4-.6-2.4-2.7-4.2-5.1-4.4C10.9 7 12.5 5 14.5 5z" />
+              </svg>
             </span>
-            <span className="font-serif text-xl tracking-tight">Lenienttree Academy</span>
+            <span className="flex flex-col leading-none">
+              <span className="font-serif text-lg tracking-tight text-[#19181D]">
+                Lenienttree
+              </span>
+              <span className="font-sans text-[8px] font-semibold uppercase tracking-[0.26em] text-[#5D5B62] mt-0.5">
+                ACADEMY
+              </span>
+            </span>
           </Link>
+
           <Link
-            href="/"
-            className="text-xs font-sans font-semibold uppercase tracking-wider text-[#5D5B62] hover:text-[#19181D]"
+            href="/#programs"
+            className="text-[11px] font-sans font-semibold uppercase tracking-[0.14em] text-[#19181D] hover:text-[#FE6500] transition-colors"
           >
-            &larr; Back to Academy
+            ALL PROGRAMS
           </Link>
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-6 py-12 md:py-16 space-y-10">
-        <div>
-          <p className="text-xs font-sans font-semibold uppercase tracking-[0.18em] text-[#FE6500]">
-            Step 01 &middot; Choose Your Course
+      <main className="max-w-6xl mx-auto px-6 pt-12 pb-20 md:pt-16">
+        {/* Hero Title & Batch Strip */}
+        <section className="max-w-3xl">
+          <p className="text-[11px] font-sans font-semibold uppercase tracking-[0.18em] text-[#5D5B62]">
+            LENIENTTREE ACADEMY &middot; LIVE COURSES
           </p>
-          <h1 className="font-serif text-4xl md:text-6xl leading-[1.02] tracking-tight mt-2">
-            Select a program to enroll.
+
+          <h1 className="font-serif text-5xl sm:text-6xl md:text-[68px] leading-[0.98] tracking-tight text-[#19181D] mt-3">
+            Choose your <span className="italic text-[#FE6500]">course.</span>
           </h1>
-          <p className="font-sans text-base md:text-lg text-[#5D5B62] max-w-2xl mt-3">
-            Live cohorts are currently open for FullStack + AI. Offline Internships and Career Accelerator cohorts will open soon.
+
+          <p className="font-sans text-base sm:text-lg text-[#5D5B62] leading-relaxed mt-5 max-w-xl">
+            Live classes taught by founders and mentors. Pick a course, see what you will learn,
+            then register for the next batch.
           </p>
-        </div>
 
-        {/* Course Cards */}
-        <div className="space-y-6">
-          {COURSE_CATALOG.map((course) => (
-            <article
+          {/* Batch Meta Strip with Orange Square Marker */}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-7 text-xs sm:text-[13px] font-sans text-[#19181D]">
+            <span className="inline-flex items-center gap-2.5">
+              <span className="w-2 h-2 bg-[#FE6500] inline-block flex-none" />
+              <span>
+                Next batch starts <strong className="font-semibold">9 December 2026</strong>
+              </span>
+            </span>
+            <span className="text-[#5D5B62]">Classes 7:30 PM to 8:30 PM IST</span>
+            <span>
+              Fee <strong className="font-semibold">₹8,500</strong>, or pay in parts
+            </span>
+          </div>
+        </section>
+
+        {/* Course Cards Grid */}
+        <section className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-5 justify-items-center sm:justify-items-stretch">
+          {COURSE_LIST.map((course) => (
+            <Link
               key={course.slug}
-              className={`p-6 md:p-8 border-[1.5px] transition-all ${
-                course.is_available
-                  ? 'bg-[#EBDBCD] border-[#19181D] shadow-[6px_6px_0px_#19181D]'
-                  : 'bg-[#EBDBCD]/45 border-[#19181D]/20 opacity-80'
-              }`}
+              href={`/register/course/${course.slug}`}
+              className="group bg-[#F5EFE3] border border-[#19181D] flex flex-col justify-between transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#19181D] w-[84%] max-w-[280px] sm:w-full sm:max-w-none mx-auto sm:mx-0"
             >
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                <div className="space-y-3 max-w-2xl">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span
-                      className={`px-2.5 py-1 text-[10px] font-sans font-bold uppercase tracking-wider ${
-                        course.is_available
-                          ? 'bg-[#FE6500] text-[#19181D]'
-                          : 'bg-[#19181D]/15 text-[#19181D]'
-                      }`}
-                    >
-                      {course.is_available ? 'Enrollment Open' : 'Coming Soon'}
-                    </span>
-                    <span className="text-xs font-mono text-[#5D5B62]">
-                      {course.duration_label} &middot; {course.schedule_summary}
-                    </span>
-                  </div>
+              <div>
+                {/* Top Custom SVG Artwork - Increased size in mobile view */}
+                <div className="border-b border-[#19181D] overflow-hidden [&>div]:h-[195px] sm:[&>div]:h-[165px] [&_svg]:scale-115 sm:[&_svg]:scale-100 [&_svg]:transition-transform">
+                  <CourseIllustration variant={course.illustrationType} />
+                </div>
 
-                  <h2 className="font-serif text-3xl md:text-4xl text-[#19181D]">
+                {/* Card Copy */}
+                <div className="p-5 pb-4">
+                  <h2 className="font-serif text-[26px] leading-tight text-[#19181D]">
                     {course.title}
                   </h2>
-
-                  <p className="font-sans text-sm md:text-base text-[#5D5B62] leading-relaxed">
-                    {course.subtitle}
+                  <p className="font-sans text-[13px] text-[#5D5B62] leading-relaxed mt-2.5">
+                    {course.shortDescription}
                   </p>
-
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 text-xs font-sans text-[#19181D]">
-                    {course.highlights.map((item, idx) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <span className="text-[#FE6500] font-bold">✓</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Action Column */}
-                <div className="flex flex-col items-start lg:items-end justify-between gap-4 border-t lg:border-t-0 lg:border-l border-[#19181D]/15 pt-4 lg:pt-0 lg:pl-8 min-w-[220px]">
-                  {course.is_available ? (
-                    <>
-                      <div className="lg:text-right">
-                        <span className="block text-[11px] font-sans uppercase tracking-wider text-[#5D5B62]">
-                          Starting from
-                        </span>
-                        <span className="font-serif text-3xl text-[#19181D]">
-                          {formatInr(course.starting_price_inr)}
-                        </span>
-                        <span className="block text-[11px] font-sans text-[#5D5B62]">
-                          Split payment plan available
-                        </span>
-                      </div>
-                      <Link
-                        href={`/register/course/${course.slug}`}
-                        className="w-full lg:w-auto text-center px-6 py-3.5 bg-[#FE6500] text-[#19181D] font-sans font-semibold text-sm border border-[#19181D] shadow-[3px_3px_0px_#19181D] hover:-translate-x-0.5 hover:-translate-y-0.5 transition-transform"
-                      >
-                        Select Course &rarr;
-                      </Link>
-                    </>
-                  ) : (
-                    <div className="lg:text-right space-y-2">
-                      <span className="inline-block px-4 py-2.5 bg-[#19181D]/10 text-[#5D5B62] font-sans font-semibold text-xs uppercase tracking-wider border border-[#19181D]/20 cursor-not-allowed">
-                        Coming Soon
-                      </span>
-                      <p className="text-[11px] font-mono text-[#5D5B62]">
-                        {course.coming_soon_label}
-                      </p>
-                    </div>
-                  )}
                 </div>
               </div>
-            </article>
+
+              {/* Tags + View Course Footer */}
+              <div className="px-5 pb-5 pt-2 space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2 py-0.5 border border-[#19181D]/45 text-[10px] font-mono uppercase tracking-wider text-[#19181D]">
+                    {course.durationBadge}
+                  </span>
+                  <span className="px-2 py-0.5 border border-[#19181D]/45 text-[10px] font-mono uppercase tracking-wider text-[#19181D]">
+                    {course.modeBadge}
+                  </span>
+                </div>
+
+                <div className="text-xs font-sans font-semibold text-[#19181D] group-hover:text-[#FE6500] transition-colors flex items-center gap-1">
+                  <span>View course</span>
+                  <span className="transition-transform group-hover:translate-x-1">&rarr;</span>
+                </div>
+              </div>
+            </Link>
           ))}
-        </div>
+        </section>
+
+        {/* Bottom 01–04 How Enrollment Works Strip */}
+        <section className="mt-14 pt-8 border-t border-[#19181D]/20">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {enrollmentSteps.map((s) => (
+              <div key={s.num} className="space-y-1.5">
+                <span className="block font-serif italic text-xl text-[#FE6500]">{s.num}</span>
+                <p className="font-sans text-[13px] text-[#19181D] leading-snug">{s.text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
       </main>
     </div>
   );

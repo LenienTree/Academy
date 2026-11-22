@@ -1,19 +1,21 @@
 'use client';
 
 import React, { useState } from 'react';
-import { FULLSTACK_AI_SYLLABUS } from '@/lib/register/schedule';
+import { COURSES_DATA, type CourseDefinition } from '@/lib/register/courses';
 
 export interface CourseScheduleOverviewProps {
   className?: string;
   showBorder?: boolean;
+  syllabus?: CourseDefinition;
 }
 
 export function CourseScheduleOverview({
   className = '',
   showBorder = true,
+  syllabus,
 }: CourseScheduleOverviewProps = {}) {
-  const syllabus = FULLSTACK_AI_SYLLABUS;
-  const [openIds, setOpenIds] = useState<string[]>(['stage-1']);
+  const data = syllabus || COURSES_DATA['fullstack-ai'];
+  const [openIds, setOpenIds] = useState<string[]>([data.stages[0]?.id || 'stage-1']);
 
   const toggleStage = (id: string) => {
     setOpenIds((prev) =>
@@ -28,19 +30,19 @@ export function CourseScheduleOverview({
         <div className="lg:sticky lg:top-24 space-y-5">
           <div>
             <p className="text-[11px] font-sans font-semibold uppercase tracking-[0.18em] text-[#5D5B62]">
-              {syllabus.eyebrow}
+              {data.eyebrow}
             </p>
             <h2 className="font-serif text-4xl md:text-5xl text-[#19181D] leading-[1.05] mt-2">
-              {syllabus.heading}
+              How the course runs
             </h2>
             <p className="font-sans text-sm text-[#5D5B62] leading-relaxed mt-3">
-              {syllabus.subtitle}
+              {data.subtitle}
             </p>
           </div>
 
           {/* Journey Key Metrics */}
           <div className="grid grid-cols-3 gap-2 pt-2">
-            {syllabus.highlights.map((h, i) => (
+            {data.highlights.map((h, i) => (
               <div
                 key={i}
                 className="p-3 bg-[#EBDBCD] border border-[#19181D]/25"
@@ -61,7 +63,7 @@ export function CourseScheduleOverview({
               The Stack You Build With
             </span>
             <div className="flex flex-wrap gap-1.5">
-              {syllabus.stack.map((tool) => (
+              {data.stack.map((tool) => (
                 <span
                   key={tool}
                   className="px-2.5 py-1 bg-[#F5EFE3] border border-[#19181D]/30 text-[11px] font-mono text-[#19181D]"
@@ -75,7 +77,7 @@ export function CourseScheduleOverview({
 
         {/* Right Column: Numbered Accordion Boxes */}
         <div className="space-y-4">
-          {syllabus.stages.map((stage) => {
+          {data.stages.map((stage) => {
             const isOpen = openIds.includes(stage.id);
 
             return (
@@ -137,10 +139,10 @@ export function CourseScheduleOverview({
                           <div key={d.day} className="py-3.5 space-y-1.5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex items-center gap-2.5">
-                                <span className="px-2 py-0.5 bg-[#19181D] text-[#F5EFE3] font-mono text-[11px] font-semibold">
+                                <span className="px-2 py-0.5 bg-[#19181D] text-[#F5EFE3] font-mono text-[10px] sm:text-[11px] font-semibold tracking-wider">
                                   DAY {d.day}
                                 </span>
-                                <h4 className="font-serif text-lg text-[#19181D]">
+                                <h4 className="font-serif text-lg sm:text-sm  text-[#19181D]">
                                   {d.title}
                                 </h4>
                               </div>

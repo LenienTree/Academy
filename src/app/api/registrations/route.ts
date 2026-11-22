@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { calculatePlanBreakdown } from '@/lib/register/courses';
+import { COURSES_DATA, calculatePlanBreakdown, type CourseSlug } from '@/lib/register/courses';
 import { validateRegistrationInput } from '@/lib/register/validate';
 import type { PaymentPlanKey, ProgramTierKey } from '@/types/database';
 
@@ -28,13 +28,16 @@ export async function POST(request: Request) {
       process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET
     );
 
+    const requestedSlug = (body.course_slug === 'live-classes' ? 'fullstack-ai' : body.course_slug) as CourseSlug;
+    const course = COURSES_DATA[requestedSlug] || COURSES_DATA['fullstack-ai'];
+
     const { data, error } = await supabase
       .from('registrations')
       .insert({
         registration_code: registrationCode,
-        course_slug: 'fullstack-ai',
+        course_slug: course.slug,
         program_slug: 'live-classes',
-        course_id: `live-${tierKey}`,
+        course_id: course.dbCourseId,
         tier: tierKey,
         payment_plan: planKey,
         batch_id: body.batch_id || null,

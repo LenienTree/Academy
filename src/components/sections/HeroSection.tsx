@@ -91,7 +91,7 @@ export function HeroSection({ siteConfig }: HeroSectionProps = {}) {
               className="btn reg"
               href={regUrl.startsWith("/") ? regUrl : "/register/course/fullstack-ai"}
             >
-              Join FullStack+AI
+              Join Courses
             </Link>
           </div>
           <p className="scrollhint">

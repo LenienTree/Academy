@@ -4,7 +4,6 @@ import "./globals.css";
 import { SvgDefs } from "@/components/common/SvgDefs";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { MotionToggle } from "@/components/ui/MotionToggle";
 
 const newsreader = Newsreader({
   subsets: ["latin"],
@@ -45,7 +44,6 @@ export default function RootLayout({
         <Header />
         <div className="flex-1">{children}</div>
         <Footer />
-        <MotionToggle />
       </body>
     </html>
   );

@@ -3,11 +3,12 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import {
-  COURSE_CATALOG,
+  COURSES_DATA,
   LIVE_CLASS_TIERS,
   PAYMENT_PLANS,
   calculatePlanBreakdown,
   formatInr,
+  type CourseDefinition,
 } from '@/lib/register/courses';
 import { validateRegistrationInput } from '@/lib/register/validate';
 import { CourseScheduleOverview } from './CourseScheduleOverview';
@@ -19,17 +20,19 @@ import type {
 } from '@/types/database';
 
 interface CourseEnrollmentWizardProps {
+  course?: CourseDefinition;
   initialTier?: ProgramTierKey;
   initialPlan?: PaymentPlanKey;
   batches: BatchItem[];
 }
 
 export function CourseEnrollmentWizard({
+  course: initialCourse,
   initialTier = 'sapling',
   initialPlan = 'full',
   batches,
 }: CourseEnrollmentWizardProps) {
-  const course = COURSE_CATALOG[0]; // FullStack + AI
+  const course = initialCourse || COURSES_DATA['fullstack-ai'];
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [selectedTier, setSelectedTier] = useState<ProgramTierKey>(initialTier);
@@ -55,7 +58,7 @@ export function CourseEnrollmentWizard({
   const handleSubmitRegistration = async (e: React.FormEvent) => {
     e.preventDefault();
     const validation = validateRegistrationInput({
-      course_slug: 'fullstack-ai',
+      course_slug: course.slug,
       tier: selectedTier,
       payment_plan: selectedPlan,
       batch_id: selectedBatchId,
@@ -75,7 +78,7 @@ export function CourseEnrollmentWizard({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          course_slug: 'fullstack-ai',
+          course_slug: course.slug,
           tier: selectedTier,
           payment_plan: selectedPlan,
           batch_id: selectedBatchId,
@@ -165,7 +168,7 @@ export function CourseEnrollmentWizard({
 
   return (
     <div className="min-h-screen bg-[#F5EFE3] text-[#19181D]">
-      {/* Sticky Top Bar */}
+      {/* Top Header */}
       <header className="border-b border-[#19181D]/15 bg-[#F5EFE3] sticky top-0 z-30">
         <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link
@@ -177,26 +180,14 @@ export function CourseEnrollmentWizard({
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-6 py-10 md:py-14">
-        {/* 4-Step Progress Bar */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs font-sans font-semibold uppercase tracking-widest mb-8 pb-4 border-b border-[#19181D]/15">
-          <button
-            type="button"
-            onClick={() => step < 4 && setStep(1)}
-            className={step >= 1 ? 'text-[#FE6500]' : 'text-[#5D5B62]'}
-          >
-            01. Course & Tier
-          </button>
+      <main className="max-w-5xl mx-auto px-6 py-10 md:py-14 space-y-10">
+        {/* Step Indicator Header */}
+        <div className="flex items-center gap-3 text-xs font-sans font-bold uppercase tracking-widest border-b border-[#19181D]/15 pb-4">
+          <span className={step >= 1 ? 'text-[#FE6500]' : 'text-[#5D5B62]'}>01. Syllabus & Tier</span>
           <span className="text-[#5D5B62]">/</span>
-          <button
-            type="button"
-            onClick={() => step > 2 && step < 4 && setStep(2)}
-            className={step >= 2 ? 'text-[#FE6500]' : 'text-[#5D5B62]'}
-          >
-            02. Payment Plan
-          </button>
+          <span className={step >= 2 ? 'text-[#FE6500]' : 'text-[#5D5B62]'}>02. Payment Plan</span>
           <span className="text-[#5D5B62]">/</span>
-          <span className={step >= 3 ? 'text-[#FE6500]' : 'text-[#5D5B62]'}>03. Student Details</span>
+          <span className={step >= 3 ? 'text-[#FE6500]' : 'text-[#5D5B62]'}>03. Registration</span>
           <span className="text-[#5D5B62]">/</span>
           <span className={step >= 4 ? 'text-[#FE6500]' : 'text-[#5D5B62]'}>04. Confirmation</span>
         </div>
@@ -221,13 +212,15 @@ export function CourseEnrollmentWizard({
                   30-Day Structure
                 </h2>
                 <div className="space-y-2.5 divide-y divide-[#19181D]/10">
-                  {course.curriculum_phases.map((cp, i) => (
-                    <div key={i} className={i > 0 ? 'pt-2.5' : ''}>
+                  {course.stages.map((stg) => (
+                    <div key={stg.id} className="pt-2.5 first:pt-0">
                       <div className="flex justify-between text-xs font-semibold">
-                        <span>{cp.phase}</span>
-                        <span className="font-mono text-[#FE6500]">{cp.days}</span>
+                        <span>{stg.title}</span>
+                        <span className="font-mono text-[#FE6500]">{stg.dayRangeLabel}</span>
                       </div>
-                      <p className="text-[11px] font-sans text-[#5D5B62] mt-0.5">{cp.summary}</p>
+                      <p className="text-[11px] font-sans text-[#5D5B62] mt-0.5">
+                        {stg.summaryPoints[0]}
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -261,7 +254,7 @@ export function CourseEnrollmentWizard({
             )}
 
             {/* Comprehensive Syllabus & Schedule Overview */}
-            <CourseScheduleOverview />
+            <CourseScheduleOverview syllabus={course} />
 
             {/* Tier Cards */}
             <div>
@@ -299,20 +292,20 @@ export function CourseEnrollmentWizard({
                         <ul className="mt-4 space-y-2.5 text-xs font-sans">
                           {tier.inherit && (
                             <li className="font-semibold text-[#FE6500]">
-                              + Everything in {tier.inherit}
+                              Everything in {tier.inherit}, plus:
                             </li>
                           )}
-                          {tier.perks.map((perk, i) => (
-                            <li key={i} className="flex items-start gap-2">
+                          {tier.perks.map((p, idx) => (
+                            <li key={idx} className="flex items-start gap-2">
                               <span className="text-[#FE6500] font-bold">✓</span>
-                              <span>{perk}</span>
+                              <span className="opacity-90">{p}</span>
                             </li>
                           ))}
                         </ul>
                       </div>
 
-                      <div className="mt-6 pt-3 border-t border-current/15 text-xs font-sans font-semibold uppercase tracking-wider">
-                        {isSelected ? 'Selected Tier ✓' : `Select ${tier.name}`}
+                      <div className="mt-6 pt-4 border-t border-current/15 text-[11px] font-sans opacity-80">
+                        Hold seat for {formatInr(tier.depositInr)}
                       </div>
                     </button>
                   );
@@ -320,16 +313,13 @@ export function CourseEnrollmentWizard({
               </div>
             </div>
 
-            <div className="flex justify-end">
+            <div className="flex justify-end pt-4">
               <button
                 type="button"
-                onClick={() => {
-                  setStep(2);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="px-7 py-3.5 bg-[#FE6500] text-[#19181D] font-sans font-semibold text-sm border border-[#19181D] shadow-[3px_3px_0px_#19181D]"
+                onClick={() => setStep(2)}
+                className="px-8 py-3.5 bg-[#FE6500] text-[#19181D] font-sans font-semibold text-sm border border-[#19181D] shadow-[3px_3px_0px_#19181D] hover:-translate-x-0.5 hover:-translate-y-0.5 transition-transform"
               >
-                Next: Choose Payment Plan &rarr;
+                Proceed to Payment Plan &rarr;
               </button>
             </div>
           </div>
@@ -337,39 +327,40 @@ export function CourseEnrollmentWizard({
 
         {/* ================= STEP 2: PAYMENT PLAN SELECTION ================= */}
         {step === 2 && (
-          <div className="max-w-3xl space-y-8">
-            <div>
+          <div className="space-y-8">
+            <div className="border-b border-[#19181D]/15 pb-4 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-sans font-semibold uppercase tracking-wider text-[#FE6500]">
+                  Step 02 &middot; Payment Options
+                </p>
+                <h1 className="font-serif text-3xl md:text-4xl mt-1">Select Payment Plan</h1>
+              </div>
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="text-xs font-sans font-semibold text-[#5D5B62] hover:text-[#19181D] mb-2"
+                className="text-xs font-sans uppercase underline text-[#5D5B62] hover:text-[#19181D]"
               >
-                &larr; Back to Tier Selection ({breakdown.tier.name})
+                &larr; Back to Tiers
               </button>
-              <h1 className="font-serif text-4xl">Choose Your Payment Plan</h1>
-              <p className="text-sm font-sans text-[#5D5B62] mt-1">
-                Select how you would like to pay for the <strong>{breakdown.tier.name}</strong> tier ({formatInr(breakdown.basePriceInr)}).
-              </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {PAYMENT_PLANS.map((plan) => {
                 const isSelected = selectedPlan === plan.key;
-                const previewCalc = calculatePlanBreakdown(selectedTier, plan.key);
+                const calc = calculatePlanBreakdown(selectedTier, plan.key);
 
                 return (
-                  <button
+                  <div
                     key={plan.key}
-                    type="button"
                     onClick={() => setSelectedPlan(plan.key)}
-                    className={`text-left p-6 border-[1.5px] transition-all flex flex-col justify-between ${isSelected
+                    className={`p-6 border-[1.5px] cursor-pointer transition-all flex flex-col justify-between ${isSelected
                         ? 'bg-[#19181D] text-[#F5EFE3] border-[#19181D] shadow-[5px_5px_0px_#FE6500]'
-                        : 'bg-[#EBDBCD] text-[#19181D] border-[#19181D]/40 hover:border-[#19181D]'
+                        : 'bg-[#F5EFE3] text-[#19181D] border-[#19181D]/40 hover:border-[#19181D]'
                       }`}
                   >
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="px-2.5 py-0.5 bg-[#FE6500] text-[#19181D] text-[10px] font-sans font-bold uppercase tracking-wider">
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="px-2 py-0.5 text-[10px] font-sans font-bold uppercase tracking-wider bg-[#FE6500] text-[#19181D]">
                           {plan.badge}
                         </span>
                         <span
@@ -380,50 +371,73 @@ export function CourseEnrollmentWizard({
                         </span>
                       </div>
 
-                      <h2 className="font-serif text-2xl">{plan.title}</h2>
-                      <p className="text-xs font-sans opacity-80 leading-relaxed">
+                      <h3 className="font-serif text-2xl mt-4">{plan.title}</h3>
+                      <p className="text-xs font-sans opacity-80 mt-2 leading-relaxed">
                         {plan.description}
                       </p>
                     </div>
 
                     <div className="mt-6 pt-4 border-t border-current/20 space-y-1.5 text-xs font-sans">
                       <div className="flex justify-between">
-                        <span className="opacity-75">Payable Today:</span>
-                        <strong className="font-serif text-xl text-[#FE6500]">
-                          {formatInr(previewCalc.payableNowInr)}
+                        <span className="opacity-75">Payable Today</span>
+                        <strong className="font-serif text-lg text-[#FE6500]">
+                          {formatInr(calc.payableNowInr)}
                         </strong>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="opacity-75">Remaining Balance Later:</span>
-                        <span className="font-mono">{formatInr(previewCalc.balanceDueInr)}</span>
-                      </div>
-                      {previewCalc.discountInr > 0 && (
-                        <div className="flex justify-between text-emerald-400">
-                          <span>Instant Waiver Applied:</span>
-                          <span>-{formatInr(previewCalc.discountInr)}</span>
+                      {calc.balanceDueInr > 0 ? (
+                        <div className="flex justify-between text-[11px] opacity-75">
+                          <span>Balance (due before Day 1)</span>
+                          <span>{formatInr(calc.balanceDueInr)}</span>
+                        </div>
+                      ) : (
+                        <div className="flex justify-between text-[11px] text-[#FE6500]">
+                          <span>Remaining Balance</span>
+                          <span>₹0 (Fully Settled)</span>
                         </div>
                       )}
                     </div>
-                  </button>
+                  </div>
                 );
               })}
             </div>
 
-            <div className="flex justify-between items-center pt-4">
+            {/* Plan Fee Breakdown Box */}
+            <div className="p-5 bg-[#EBDBCD] border border-[#19181D]/30 max-w-xl">
+              <h4 className="text-xs font-sans font-bold uppercase tracking-wider text-[#19181D]">
+                Order Summary ({breakdown.tier.name} Tier)
+              </h4>
+              <div className="mt-3 space-y-2 text-xs font-sans">
+                <div className="flex justify-between">
+                  <span>Base Fee:</span>
+                  <span>{formatInr(breakdown.basePriceInr)}</span>
+                </div>
+                {breakdown.discountInr > 0 && (
+                  <div className="flex justify-between text-green-700 font-semibold">
+                    <span>Full Payment Waiver:</span>
+                    <span>- {formatInr(breakdown.discountInr)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between pt-2 border-t border-[#19181D]/15 font-bold text-sm">
+                  <span>Due Today:</span>
+                  <span className="text-[#FE6500] font-serif text-lg">
+                    {formatInr(breakdown.payableNowInr)}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-between pt-4">
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="px-5 py-3 border border-[#19181D] text-xs font-sans font-semibold uppercase tracking-wider"
+                className="px-6 py-3 border border-[#19181D] text-xs font-sans font-semibold uppercase tracking-wider"
               >
-                &larr; Previous
+                &larr; Back
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setStep(3);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="px-7 py-3.5 bg-[#FE6500] text-[#19181D] font-sans font-semibold text-sm border border-[#19181D] shadow-[3px_3px_0px_#19181D]"
+                onClick={() => setStep(3)}
+                className="px-8 py-3.5 bg-[#FE6500] text-[#19181D] font-sans font-semibold text-sm border border-[#19181D] shadow-[3px_3px_0px_#19181D] hover:-translate-x-0.5 hover:-translate-y-0.5 transition-transform"
               >
                 Continue to Student Details &rarr;
               </button>
@@ -431,21 +445,25 @@ export function CourseEnrollmentWizard({
           </div>
         )}
 
-        {/* ================= STEP 3: STUDENT DETAILS FORM ================= */}
+        {/* ================= STEP 3: STUDENT REGISTRATION FORM ================= */}
         {step === 3 && (
-          <form onSubmit={handleSubmitRegistration} className="max-w-2xl space-y-6">
-            <div>
+          <form onSubmit={handleSubmitRegistration} className="space-y-8">
+            <div className="border-b border-[#19181D]/15 pb-4 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-sans font-semibold uppercase tracking-wider text-[#FE6500]">
+                  Step 03 &middot; Student Profile
+                </p>
+                <h1 className="font-serif text-3xl md:text-4xl mt-1">
+                  Enroll in {course.title}
+                </h1>
+              </div>
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="text-xs font-sans font-semibold text-[#5D5B62] hover:text-[#19181D] mb-2"
+                className="text-xs font-sans uppercase underline text-[#5D5B62] hover:text-[#19181D]"
               >
-                &larr; Change Payment Plan ({breakdown.plan.title})
+                &larr; Change Plan
               </button>
-              <h1 className="font-serif text-4xl">Student Details</h1>
-              <p className="text-sm font-sans text-[#5D5B62] mt-1">
-                Complete your enrollment profile to reserve your seat in {course.title}.
-              </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#EBDBCD] p-6 border border-[#19181D]">
@@ -596,7 +614,7 @@ export function CourseEnrollmentWizard({
               <div>
                 <dt className="text-xs uppercase text-[#5D5B62]">Course & Tier</dt>
                 <dd className="font-serif text-lg capitalize">
-                  FullStack + AI ({savedRegistration.tier})
+                  {course.title} ({savedRegistration.tier})
                 </dd>
               </div>
               <div>

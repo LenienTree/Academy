@@ -18,8 +18,17 @@ export function validateRegistrationInput(data: Partial<RegistrationPayloadInput
 } {
   const errors: Record<string, string> = {};
 
-  if (data.course_slug !== 'fullstack-ai' && data.course_slug !== 'live-classes') {
-    errors.course_slug = 'Only Live Classes (FullStack + AI) is currently open for registration.';
+  const validSlugs = [
+    'fullstack-ai',
+    'vlsi',
+    'ui-ux',
+    'autocad',
+    'cybersecurity',
+    'live-classes',
+  ];
+
+  if (!data.course_slug || !validSlugs.includes(data.course_slug)) {
+    errors.course_slug = 'Please select a valid course for registration.';
   }
 
   if (!data.tier || !['sprout', 'sapling', 'tree'].includes(data.tier)) {

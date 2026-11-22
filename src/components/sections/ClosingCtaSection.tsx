@@ -16,7 +16,7 @@ export function ClosingCtaSection() {
             className="btn reg"
             href={REGISTRATION_URL}
           >
-            Join FullStack+AI
+            Join Courses
           </Link>
         </div>
       </div>

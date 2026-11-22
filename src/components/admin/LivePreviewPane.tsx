@@ -43,11 +43,10 @@ export function LivePreviewPane() {
               key={mode}
               type="button"
               onClick={() => setViewportMode(mode)}
-              className={`px-3 py-1 text-xs font-sans capitalize rounded transition-colors ${
-                viewportMode === mode
+              className={`px-3 py-1 text-xs font-sans capitalize rounded transition-colors ${viewportMode === mode
                   ? 'bg-[#FE6500] text-[#19181D] font-semibold'
                   : 'text-[#F5EFE3]/70 hover:text-[#F5EFE3]'
-              }`}
+                }`}
             >
               {mode}
             </button>
@@ -90,7 +89,7 @@ export function LivePreviewPane() {
                   rel="noreferrer"
                   className="px-5 py-2.5 bg-[#FE6500] text-[#19181D] font-sans font-semibold text-xs border border-[#FE6500] shadow-[2px_2px_0px_#19181D]"
                 >
-                  Join FullStack+AI
+                  Join Courses
                 </a>
               </div>
 
@@ -285,7 +284,7 @@ export function LivePreviewPane() {
                   The room
                 </span>
                 <h2 className="font-serif text-3xl mb-4">Be in the Room ({roomCards.length})</h2>
-                
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {roomCards.map((c) => (
                     <div key={c.id} className="p-4 bg-[#EBDBCD] border border-[#19181D]/20 flex flex-col justify-between">
