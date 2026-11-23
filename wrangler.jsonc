@@ -1,0 +1,28 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"main": ".open-next/worker.js",
+	// Must match the Worker name in Cloudflare. It is NOT the package.json name.
+	"name": "academy",
+	"compatibility_date": "2026-11-03",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"services": [
+		{
+			// Self-reference: the service must equal "name" above, or deploys fail with code 10143.
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "academy"
+		}
+	],
+	"images": {
+		"binding": "IMAGES"
+	},
+	"preview_urls": false,
+	"observability": {
+		"enabled": true
+	},
+	// Keep variables set in the Cloudflare dashboard when deploying.
+	"keep_vars": true
+}

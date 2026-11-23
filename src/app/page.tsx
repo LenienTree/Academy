@@ -9,8 +9,6 @@ import {
   getJudges,
 } from "@/lib/data";
 
-export const instant = false;
-
 export default async function HomePage() {
   await connection();
   // Fetch from Supabase with safe internal fallbacks

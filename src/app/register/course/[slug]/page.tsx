@@ -7,8 +7,6 @@ import { CourseEnrollmentWizard } from '@/components/register/CourseEnrollmentWi
 import { COURSES_DATA, type CourseSlug } from '@/lib/register/courses';
 import type { BatchItem, PaymentPlanKey, ProgramTierKey } from '@/types/database';
 
-export const instant = false;
-
 interface CoursePageProps {
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ tier?: string; plan?: string }>;

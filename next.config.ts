@@ -8,8 +8,6 @@ const nextConfig: NextConfig = {
     "127.0.0.1",
     "localhost:3000",
   ],
-  cacheComponents: true,
-  partialPrefetching: true,
   images: {
     remotePatterns: [
       {
@@ -25,3 +23,5 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+import("@opennextjs/cloudflare").then((m) => m.initOpenNextCloudflareForDev());

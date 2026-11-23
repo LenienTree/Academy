@@ -13,8 +13,6 @@ import { EditorPanel } from '@/components/admin/EditorPanel';
 import { LivePreviewPane } from '@/components/admin/LivePreviewPane';
 import { publishAcademyContent } from './actions/publish';
 
-export const instant = false;
-
 export default async function AdminDashboardPage() {
   await connection();
   // Fetch pristine initial records from Supabase
