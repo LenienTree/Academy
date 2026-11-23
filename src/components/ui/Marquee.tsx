@@ -77,6 +77,11 @@ export function Marquee({
   // Main animation loop: handles continuous drift, drag tracking & momentum decay
   useEffect(() => {
     let lastFrameTime = performance.now();
+    // The CSS reduced-motion rule can't stop this JS drift, so honour the OS setting here.
+    const reducedMotion =
+      typeof window !== "undefined" && window.matchMedia
+        ? window.matchMedia("(prefers-reduced-motion: reduce)")
+        : null;
 
     const loop = (now: number) => {
       const dt = Math.min((now - lastFrameTime) / 1000, 0.1);
@@ -88,7 +93,8 @@ export function Marquee({
       const isBodyPaused =
         typeof document !== "undefined" &&
         (document.body.classList.contains("still") ||
-          document.body.classList.contains("pop-open"));
+          document.body.classList.contains("pop-open") ||
+          Boolean(reducedMotion?.matches));
 
       if (!isDraggingRef.current) {
         // Apply inertia decay if user imparted swipe velocity
