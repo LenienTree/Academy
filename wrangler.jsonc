@@ -1,6 +1,13 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"main": ".open-next/worker.js",
+	// Wrangler builds the app itself, so Cloudflare's default `npx wrangler deploy`
+	// (and `npx wrangler versions upload` for preview branches) works unchanged.
+	// The OpenNext config lives in cloudflare/ on purpose: a root open-next.config.ts
+	// makes wrangler hand off to `opennextjs-cloudflare deploy`, which skips this build.
+	"build": {
+		"command": "npm run cf:build"
+	},
 	// Must match the Worker name in Cloudflare. It is NOT the package.json name.
 	"name": "academy",
 	"compatibility_date": "2026-11-03",
