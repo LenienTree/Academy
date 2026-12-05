@@ -17,7 +17,7 @@ import { DraftProvider } from '@/context/DraftContext';
 import { AdminWorkspaceShell } from '@/components/admin/AdminWorkspaceShell';
 import { publishAcademyContent } from '@/app/admin/actions/publish';
 
-export const instant = false;
+export const dynamic = 'force-dynamic';
 
 export default async function AdminRootLayout({ children }: { children: React.ReactNode }) {
   await connection();

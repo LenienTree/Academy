@@ -6,7 +6,7 @@ import { COURSE_LIST } from '@/lib/register/courses';
 import { getAdminCourses, getAdminBatches } from '@/lib/data';
 import { CourseIllustration } from '@/components/register/CourseIllustration';
 
-export const instant = false;
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Choose your course. · Lenienttree Academy',
