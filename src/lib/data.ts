@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
-import type { SiteConfig, EventItem, TestimonialItem, StateHeadItem, SpeakerItem, JudgeItem, RoomCardItem } from '@/types/database';
+import type { SiteConfig, EventItem, TestimonialItem, StateHeadItem, SpeakerItem, JudgeItem, RoomCardItem, RoomMentorItem, AdminCourseConfigItem, AdminBatchConfigItem } from '@/types/database';
 
 // Helper to guarantee media URLs work even if bucket is private
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -326,5 +326,175 @@ export async function getRoomCards(): Promise<RoomCardItem[]> {
       is_published: true,
     },
   ];
+}
+
+export async function getRoomMentors(): Promise<RoomMentorItem[]> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('room_mentors')
+      .select('*')
+      .eq('is_published', true)
+      .order('sort_order', { ascending: true });
+
+    if (!error && data && data.length > 0) {
+      const resolved = await Promise.all(
+        (data as RoomMentorItem[]).map(async (m) => ({
+          ...m,
+          image_url: (await resolveMediaUrl(supabase, m.image_url)) || m.image_url,
+        }))
+      );
+      return resolved;
+    }
+  } catch (err) {
+    console.warn('Fallback to default room_mentors:', err);
+  }
+
+  return [
+    {
+      id: 'default-founder-1',
+      category: 'Founders',
+      name: 'Name Surname',
+      role: 'Founder, SaaS company',
+      image_url: null,
+      sort_order: 1,
+      is_published: true,
+    },
+    {
+      id: 'default-academic-1',
+      category: 'Academics',
+      name: 'Academia',
+      role: 'Conversation at Manipal Institute of Technology',
+      image_url: '/assets/academia.jpg',
+      sort_order: 1,
+      is_published: true,
+    },
+    {
+      id: 'default-tech-1',
+      category: 'Tech',
+      name: 'Name Surname',
+      role: 'Senior engineer, product company',
+      image_url: null,
+      sort_order: 1,
+      is_published: true,
+    },
+  ];
+}
+
+const DEFAULT_ADMIN_COURSES: AdminCourseConfigItem[] = [
+  {
+    id: 'live-fullstack-ai',
+    slug: 'fullstack-ai',
+    title: 'FullStack + AI',
+    duration_label: '30 DAYS',
+    thumbnail_url: null,
+    subtitle: 'Build a full stack app with React, Node.js, Express and Supabase, deployed live on AWS.',
+    price_inr: 8500,
+    is_available: true,
+    sort_order: 1,
+  },
+  {
+    id: 'live-vlsi',
+    slug: 'vlsi',
+    title: 'VLSI',
+    duration_label: '30 DAYS',
+    thumbnail_url: null,
+    subtitle: 'Live, practical training in VLSI, taught by the Lenienttree team.',
+    price_inr: 8500,
+    is_available: true,
+    sort_order: 2,
+  },
+  {
+    id: 'live-ui-ux',
+    slug: 'ui-ux',
+    title: 'UI/UX',
+    duration_label: '30 DAYS',
+    thumbnail_url: null,
+    subtitle: 'Live, practical training in UI/UX design, taught by the Lenienttree team.',
+    price_inr: 8500,
+    is_available: true,
+    sort_order: 3,
+  },
+  {
+    id: 'live-autocad',
+    slug: 'autocad',
+    title: 'AutoCAD',
+    duration_label: '30 DAYS',
+    thumbnail_url: null,
+    subtitle: 'Live, practical training in AutoCAD, taught by the Lenienttree team.',
+    price_inr: 8500,
+    is_available: true,
+    sort_order: 4,
+  },
+  {
+    id: 'live-cybersecurity',
+    slug: 'cybersecurity',
+    title: 'Cybersecurity & Web Security',
+    duration_label: '30 DAYS',
+    thumbnail_url: null,
+    subtitle: 'Live, practical training in network & web security, taught by the Lenienttree team.',
+    price_inr: 8500,
+    is_available: true,
+    sort_order: 5,
+  },
+];
+
+export async function getAdminCourses(): Promise<AdminCourseConfigItem[]> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('courses')
+      .select('id, slug, program_slug, title, duration_label, thumbnail_url, subtitle, price_inr, is_available, sort_order')
+      .eq('is_available', true)
+      .order('sort_order', { ascending: true });
+
+    if (!error && data && data.length > 0) {
+      const resolved = await Promise.all(
+        data.map(async (row) => ({
+          id: row.id,
+          slug: row.slug || row.program_slug || row.id,
+          title: row.title,
+          duration_label: row.duration_label,
+          thumbnail_url: (await resolveMediaUrl(supabase, row.thumbnail_url)) || row.thumbnail_url || null,
+          subtitle: row.subtitle ?? null,
+          price_inr: row.price_inr,
+          is_available: row.is_available,
+          sort_order: row.sort_order,
+        }))
+      );
+      return resolved;
+    }
+  } catch (err) {
+    console.warn('Using default course metadata fallback:', err);
+  }
+
+  return DEFAULT_ADMIN_COURSES;
+}
+
+export async function getAdminBatches(): Promise<AdminBatchConfigItem[]> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('batches')
+      .select('*')
+      .order('start_date', { ascending: true });
+
+    if (!error && data) {
+      return data.map((b) => ({
+        id: b.id,
+        course_id: b.course_id || 'live-fullstack-ai',
+        name: b.name || b.label || 'Upcoming Cohort',
+        start_date: b.start_date || '2026-12-09',
+        end_date: b.end_date ?? null,
+        schedule_text: b.schedule_text || b.schedule || 'Classes 7:30 PM to 8:30 PM IST',
+        total_seats: b.total_seats ?? b.seats_total ?? 40,
+        enrolled_seats: b.enrolled_seats ?? 0,
+        is_open: b.is_open ?? b.is_active ?? true,
+      }));
+    }
+  } catch (err) {
+    console.warn('Could not load batches:', err);
+  }
+  return [];
 }
 

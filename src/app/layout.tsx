@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { Newsreader, Inter } from "next/font/google";
 import "./globals.css";
 import { SvgDefs } from "@/components/common/SvgDefs";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
+import { SiteChrome } from "@/components/layout/SiteChrome";
 
 const newsreader = Newsreader({
   subsets: ["latin"],
@@ -41,9 +40,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen flex flex-col font-ui bg-cream text-ink">
         <SvgDefs />
-        <Header />
-        <div className="flex-1">{children}</div>
-        <Footer />
+        <SiteChrome>{children}</SiteChrome>
       </body>
     </html>
   );

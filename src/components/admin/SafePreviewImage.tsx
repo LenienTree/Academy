@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 interface SafePreviewImageProps {
   src?: string | null;
@@ -18,6 +18,10 @@ export function SafePreviewImage({
   type = 'avatar',
 }: SafePreviewImageProps) {
   const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [src]);
 
   // Generate deterministic colors based on string
   const hash = (seedText || alt || 'user')

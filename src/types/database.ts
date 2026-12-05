@@ -130,10 +130,16 @@ export interface Database {
         Update: Partial<RoomCardItem>;
         Relationships: [];
       };
+      room_mentors: {
+        Row: RoomMentorItem;
+        Insert: Omit<RoomMentorItem, 'id' | 'created_at'> & { id?: string; created_at?: string };
+        Update: Partial<RoomMentorItem>;
+        Relationships: [];
+      };
       courses: {
-        Row: Record<string, unknown>;
-        Insert: Record<string, unknown>;
-        Update: Record<string, unknown>;
+        Row: AdminCourseConfigItem & { program_slug?: string; updated_at?: string };
+        Insert: Partial<AdminCourseConfigItem & { program_slug?: string; updated_at?: string }>;
+        Update: Partial<AdminCourseConfigItem & { program_slug?: string; updated_at?: string }>;
         Relationships: [];
       };
       batches: {
@@ -169,6 +175,42 @@ export interface Database {
 export type ProgramTierKey = 'sprout' | 'sapling' | 'tree';
 export type PaymentPlanKey = 'full' | 'installment';
 
+export type RoomMentorItem = {
+  id: string;
+  category: RoomCategory;
+  name: string;
+  role: string;
+  image_url: string | null;
+  sort_order: number;
+  is_published: boolean;
+  created_at?: string;
+};
+
+export type AdminCourseConfigItem = {
+  id: string;
+  slug: string;
+  title: string;
+  duration_label: string;
+  thumbnail_url: string | null;
+  subtitle?: string | null;
+  price_inr: number;
+  is_available: boolean;
+  sort_order: number;
+};
+
+export type AdminBatchConfigItem = {
+  id: string;
+  course_id: string;
+  name: string;
+  start_date: string;
+  end_date?: string | null;
+  schedule_text: string;
+  total_seats: number;
+  enrolled_seats: number;
+  is_open: boolean;
+  updated_at?: string;
+};
+
 export interface CourseCatalogItem {
   slug: string;
   program_category: 'live-classes' | 'offline-internship' | 'career-accelerator';
@@ -191,6 +233,7 @@ export type BatchItem = {
   name?: string;
   label?: string;
   start_date: string;
+  updated_at?: string;
   end_date?: string | null;
   schedule_text?: string;
   schedule?: string;

@@ -5,9 +5,10 @@ import { ModalProvider, useModal } from "@/context/ModalContext";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { ValueBand } from "@/components/sections/ValueBand";
 import { TestimonialsSection } from "@/components/sections/TestimonialsSection";
-import { StorySection } from "@/components/sections/StorySection";
+import { StorySproutSection } from "@/components/sections/StorySproutSection";
 import { EventsSection } from "@/components/sections/EventsSection";
 import { StateHeadsSection } from "@/components/sections/StateHeadsSection";
+import { BeInTheRoomSection } from "@/components/sections/BeInTheRoomSection";
 import { SpeakersJudgesSection } from "@/components/sections/SpeakersJudgesSection";
 import { ProgramsSection } from "@/components/sections/ProgramsSection";
 import { FaqSection } from "@/components/sections/FaqSection";
@@ -22,6 +23,7 @@ import type {
   StateHeadItem as DbStateHeadItem,
   SpeakerItem as DbSpeakerItem,
   JudgeItem as DbJudgeItem,
+  RoomMentorItem as DbRoomMentorItem,
 } from "@/types/database";
 
 export interface LandingExperienceProps {
@@ -31,6 +33,7 @@ export interface LandingExperienceProps {
   stateHeads?: DbStateHeadItem[];
   speakers?: DbSpeakerItem[];
   judges?: DbJudgeItem[];
+  roomMentors?: DbRoomMentorItem[];
 }
 
 function ModalsHost() {
@@ -58,16 +61,17 @@ export function LandingExperience({
   stateHeads,
   speakers,
   judges,
+  roomMentors,
 }: LandingExperienceProps = {}) {
   return (
     <ModalProvider>
       <HeroSection siteConfig={siteConfig} />
       <ValueBand />
       <TestimonialsSection testimonials={testimonials} />
-      <StorySection />
+      <StorySproutSection />
       <EventsSection events={events} />
       <StateHeadsSection stateHeads={stateHeads} />
-      {/* BeInTheRoomSection temporarily hidden */}
+      <BeInTheRoomSection mentors={roomMentors} />
       <SpeakersJudgesSection speakers={speakers} judges={judges} />
       <ProgramsSection />
       <FaqSection />

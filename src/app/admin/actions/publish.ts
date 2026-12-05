@@ -2,7 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
-import type { SiteConfig, EventItem, TestimonialItem, StateHeadItem, SpeakerItem, JudgeItem, RoomCardItem } from '@/types/database';
+import type { SiteConfig, EventItem, TestimonialItem, StateHeadItem, SpeakerItem, JudgeItem, RoomCardItem, RoomMentorItem, AdminCourseConfigItem, AdminBatchConfigItem } from '@/types/database';
 
 export async function publishAcademyContent(payload: {
   siteConfig: SiteConfig;
@@ -12,6 +12,9 @@ export async function publishAcademyContent(payload: {
   speakers: SpeakerItem[];
   judges: JudgeItem[];
   roomCards?: RoomCardItem[];
+  roomMentors?: RoomMentorItem[];
+  courses?: AdminCourseConfigItem[];
+  batches?: AdminBatchConfigItem[];
 }) {
   const supabase = await createClient();
 
@@ -130,9 +133,82 @@ export async function publishAcademyContent(payload: {
     }
   }
 
+  // 7b. Commit room_mentors
+  if (payload.roomMentors) {
+    const { error: rmDelErr } = await supabase
+      .from('room_mentors')
+      .delete()
+      .neq('id', '00000000-0000-0000-0000-000000000000');
+    if (rmDelErr) return { success: false, error: `Room Mentors Delete: ${rmDelErr.message}` };
+
+    if (payload.roomMentors.length > 0) {
+      const formattedMentors = payload.roomMentors.map((m, idx) => ({
+        category: m.category,
+        name: m.name,
+        role: m.role,
+        image_url: m.image_url || null,
+        sort_order: idx + 1,
+        is_published: m.is_published ?? true,
+      }));
+      const { error: rmInsErr } = await supabase.from('room_mentors').insert(formattedMentors);
+      if (rmInsErr) return { success: false, error: `Room Mentors: ${rmInsErr.message}` };
+    }
+  }
+
+  // 7c. Update public.courses metadata without deleting (preserves FK refs from registrations/batches)
+  if (payload.courses && payload.courses.length > 0) {
+    for (const course of payload.courses) {
+      const { error: courseErr } = await supabase
+        .from('courses')
+        .update({
+          title: course.title,
+          duration_label: course.duration_label,
+          thumbnail_url: course.thumbnail_url,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', course.id);
+      if (courseErr) return { success: false, error: `Courses (${course.id}): ${courseErr.message}` };
+    }
+  }
+
+  // 7d. Upsert Cohorts / Batches & Clean Up Removed Unused Batches
+  if (payload.batches) {
+    const keepIds = payload.batches.map((b) => b.id);
+    if (keepIds.length > 0) {
+      await supabase
+        .from('batches')
+        .delete()
+        .not('id', 'in', `(${keepIds.map((id) => `"${id}"`).join(',')})`);
+    }
+
+    if (payload.batches.length > 0) {
+      const formattedBatches = payload.batches.map((b) => ({
+        id: b.id,
+        course_id: b.course_id,
+        name: b.name,
+        start_date: b.start_date,
+        end_date: b.end_date || null,
+        schedule_text: b.schedule_text,
+        total_seats: Number(b.total_seats) || 40,
+        enrolled_seats: Number(b.enrolled_seats) || 0,
+        is_open: Boolean(b.is_open),
+        updated_at: new Date().toISOString(),
+      }));
+
+      const { error: batchErr } = await supabase
+        .from('batches')
+        .upsert(formattedBatches, { onConflict: 'id' });
+      if (batchErr) return { success: false, error: `Batches: ${batchErr.message}` };
+    }
+  }
+
   // 8. Invalidate Next.js cache
   revalidatePath('/');
   revalidatePath('/admin');
+  revalidatePath('/admin/room');
+  revalidatePath('/admin/course-details');
+  revalidatePath('/register');
+  revalidatePath('/register/course/[slug]', 'page');
 
   return { success: true };
 }

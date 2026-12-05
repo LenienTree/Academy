@@ -1,86 +1,146 @@
-"use client";
+'use client';
 
-import { useState, useRef } from "react";
-import { ROOM } from "@/data/academyData";
-import { RoomCard } from "@/components/ui/RoomCard";
-import { useGSAP, gsap } from "@/lib/gsap";
+import React, { useEffect, useRef, useState } from 'react';
+import type { RoomCategory, RoomMentorItem } from '@/types/database';
+import { SafePreviewImage } from '@/components/admin/SafePreviewImage';
 
-export function BeInTheRoomSection() {
-  const [liftedCardId, setLiftedCardId] = useState<string | null>(null);
-  const containerRef = useRef<HTMLElement>(null);
+const CATEGORIES: RoomCategory[] = ['Founders', 'Academics', 'Tech'];
 
-  const toggleLift = (cardId: string) => {
-    setLiftedCardId((current) => (current === cardId ? null : cardId));
-  };
+const DEFAULT_ROOM_MENTORS: RoomMentorItem[] = [
+  {
+    id: 'default-founder-1',
+    category: 'Founders',
+    name: 'Name Surname',
+    role: 'Founder, SaaS company',
+    image_url: null,
+    sort_order: 1,
+    is_published: true,
+  },
+  {
+    id: 'default-academic-1',
+    category: 'Academics',
+    name: 'Academia',
+    role: 'Conversation at Manipal Institute of Technology',
+    image_url: '/assets/academia.jpg',
+    sort_order: 1,
+    is_published: true,
+  },
+  {
+    id: 'default-tech-1',
+    category: 'Tech',
+    name: 'Name Surname',
+    role: 'Senior engineer, product company',
+    image_url: null,
+    sort_order: 1,
+    is_published: true,
+  },
+];
 
-  useGSAP(
-    () => {
-      const prefersReduced = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-      if (prefersReduced) return;
+interface BeInTheRoomSectionProps {
+  mentors?: RoomMentorItem[];
+}
 
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 768px)", () => {
-        const cols = containerRef.current?.querySelectorAll(".rlist");
-        if (!cols) return;
+export function BeInTheRoomSection({ mentors }: BeInTheRoomSectionProps) {
+  const [liftedId, setLiftedId] = useState<string | null>(null);
+  const colRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-        cols.forEach((col, i) => {
-          gsap.fromTo(
-            col,
-            { y: i % 2 === 1 ? 24 : -24 },
-            {
-              y: i % 2 === 1 ? -24 : 24,
-              ease: "none",
-              scrollTrigger: {
-                trigger: containerRef.current,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: true,
-              },
-            }
-          );
-        });
+  const activeMentors = mentors && mentors.length > 0 ? mentors : DEFAULT_ROOM_MENTORS;
+
+  // Desktop subtle opposing column parallax (matching index_2.html)
+  useEffect(() => {
+    const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (RM) return;
+
+    let ticking = false;
+    const onScroll = () => {
+      if (window.innerWidth <= 760) {
+        ticking = false;
+        return;
+      }
+      colRefs.current.forEach((col, i) => {
+        if (!col || !col.parentElement) return;
+        const r = col.parentElement.getBoundingClientRect();
+        const d = (r.top + r.height / 2 - window.innerHeight / 2) / window.innerHeight;
+        col.style.setProperty('--py', `${(d * (i % 2 ? -22 : 22)).toFixed(1)}px`);
       });
+      ticking = false;
+    };
 
-      return () => mm.revert();
-    },
-    { scope: containerRef }
-  );
+    const handleScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(onScroll);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    onScroll();
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
+  }, []);
 
   return (
-    <section className="sec" id="room" ref={containerRef}>
+    <section className="sec" id="room">
       <div className="wrap">
-        <div className="sec-head reveal">
+        <div className="sec-head reveal in">
           <p className="eyebrow">The room</p>
           <h2 className="h2">Be in the Room</h2>
           <p className="lede">
-            Founders, academics and engineers, in the same room as you. Touch a
-            card to lift it.
+            Founders, academics and engineers, in the same room as you. Touch a card to lift it.
           </p>
         </div>
 
         <div className="room" id="roomGrid">
-          {ROOM.map((col, ci) => (
-            <div className="rcol" key={col.h || col.heading}>
-              <h3>{col.h || col.heading}</h3>
-              <div className="rlist" data-col={ci}>
-                {(col.p || col.people).map((person, pi) => {
-                  const cardId = `${ci}-${pi}`;
-                  const isLifted = liftedCardId === cardId;
-
-                  return (
-                    <RoomCard
-                      key={cardId}
-                      person={person}
-                      isLifted={isLifted}
-                      onToggleLift={() => toggleLift(cardId)}
-                    />
-                  );
-                })}
+          {CATEGORIES.map((category, ci) => {
+            const items = activeMentors.filter((m) => m.category === category);
+            return (
+              <div key={category} className="rcol">
+                <h3>{category}</h3>
+                <div
+                  className="rlist"
+                  ref={(el) => {
+                    colRefs.current[ci] = el;
+                  }}
+                >
+                  {items.map((person) => {
+                    const isLifted = liftedId === person.id;
+                    return (
+                      <figure
+                        key={person.id}
+                        tabIndex={0}
+                        onClick={() => setLiftedId((prev) => (prev === person.id ? null : person.id))}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setLiftedId((prev) => (prev === person.id ? null : person.id));
+                          }
+                        }}
+                        className={`rcard ${isLifted ? 'lift' : ''}`}
+                      >
+                        <div className="rimg">
+                          <SafePreviewImage
+                            src={person.image_url}
+                            alt={`${person.name}, ${person.role}`}
+                            seedText={person.name}
+                            type="avatar"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <figcaption>
+                          <b>{person.name}</b>
+                          <span>{person.role}</span>
+                        </figcaption>
+                      </figure>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

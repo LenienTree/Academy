@@ -21,6 +21,7 @@ import type {
 
 interface CourseEnrollmentWizardProps {
   course?: CourseDefinition;
+  thumbnailUrl?: string | null;
   initialTier?: ProgramTierKey;
   initialPlan?: PaymentPlanKey;
   batches: BatchItem[];
@@ -28,6 +29,7 @@ interface CourseEnrollmentWizardProps {
 
 export function CourseEnrollmentWizard({
   course: initialCourse,
+  thumbnailUrl,
   initialTier = 'sapling',
   initialPlan = 'full',
   batches,
@@ -197,13 +199,30 @@ export function CourseEnrollmentWizard({
           <div className="space-y-10">
             <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-8 items-start">
               <div>
-                <p className="text-xs font-sans font-semibold uppercase tracking-[0.18em] text-[#FE6500]">
-                  {course.eyebrow}
-                </p>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <p className="text-xs font-sans font-semibold uppercase tracking-[0.18em] text-[#FE6500]">
+                    {course.eyebrow}
+                  </p>
+                  {course.durationBadge && (
+                    <span className="px-2 py-0.5 border border-[#19181D]/45 text-[10px] font-mono uppercase tracking-wider text-[#19181D]">
+                      {course.durationBadge}
+                    </span>
+                  )}
+                </div>
                 <h1 className="font-serif text-4xl md:text-5xl mt-2">{course.title}</h1>
                 <p className="font-sans text-base text-[#5D5B62] mt-3 leading-relaxed">
                   {course.subtitle}
                 </p>
+                {thumbnailUrl && (
+                  <div className="mt-5 max-w-md border border-[#19181D] overflow-hidden bg-[#EBDBCD]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={thumbnailUrl}
+                      alt={course.title}
+                      className="w-full h-44 object-cover block"
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Curriculum Syllabus Snapshot */}
@@ -228,30 +247,33 @@ export function CourseEnrollmentWizard({
             </div>
 
             {/* Cohort Batch Selector */}
-            {batches.length > 0 && (
-              <div className="p-4 bg-[#EBDBCD] border border-[#19181D] flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <span className="text-[11px] font-sans font-bold uppercase tracking-wider text-[#FE6500]">
-                    Selected Cohort
-                  </span>
-                  <p className="font-serif text-xl">{batches[0].name || batches[0].label}</p>
-                  <p className="text-xs font-sans text-[#5D5B62]">
-                    {batches[0].schedule_text || batches[0].schedule}
-                  </p>
+            {batches.length > 0 && (() => {
+              const selectedBatch = batches.find((b) => b.id === selectedBatchId) || batches[0];
+              return (
+                <div className="p-4 bg-[#EBDBCD] border border-[#19181D] flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <span className="text-[11px] font-sans font-bold uppercase tracking-wider text-[#FE6500]">
+                      Selected Cohort
+                    </span>
+                    <p className="font-serif text-xl">{selectedBatch.name || selectedBatch.label}</p>
+                    <p className="text-xs font-sans text-[#5D5B62]">
+                      {selectedBatch.schedule_text || selectedBatch.schedule}
+                    </p>
+                  </div>
+                  <select
+                    value={selectedBatchId}
+                    onChange={(e) => setSelectedBatchId(e.target.value)}
+                    className="px-3 py-2 bg-white border border-[#19181D] text-xs font-sans font-semibold"
+                  >
+                    {batches.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.name || b.label} ({b.start_date})
+                      </option>
+                    ))}
+                  </select>
                 </div>
-                <select
-                  value={selectedBatchId}
-                  onChange={(e) => setSelectedBatchId(e.target.value)}
-                  className="px-3 py-2 bg-white border border-[#19181D] text-xs font-sans font-semibold"
-                >
-                  {batches.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name || b.label} ({b.start_date})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
+              );
+            })()}
 
             {/* Comprehensive Syllabus & Schedule Overview */}
             <CourseScheduleOverview syllabus={course} />

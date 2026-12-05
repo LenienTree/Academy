@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useTransition } from 'react';
-import type { SiteConfig, EventItem, TestimonialItem, StateHeadItem, SpeakerItem, JudgeItem, RoomCardItem } from '@/types/database';
+import type { SiteConfig, EventItem, TestimonialItem, StateHeadItem, SpeakerItem, JudgeItem, RoomCardItem, RoomMentorItem, AdminCourseConfigItem, AdminBatchConfigItem } from '@/types/database';
 
 export type PublishStatus = 'idle' | 'saving' | 'purging_cache' | 'success' | 'error';
 
@@ -13,6 +13,9 @@ export interface DraftContextType {
   speakers: SpeakerItem[];
   judges: JudgeItem[];
   roomCards: RoomCardItem[];
+  roomMentors: RoomMentorItem[];
+  courses: AdminCourseConfigItem[];
+  batches: AdminBatchConfigItem[];
   
   updateSiteConfig: (updates: Partial<SiteConfig>) => void;
   updateEvent: (id: string, updates: Partial<EventItem>) => void;
@@ -31,6 +34,13 @@ export interface DraftContextType {
   updateRoomCard: (id: string, updates: Partial<RoomCardItem>) => void;
   addRoomCard: (card: RoomCardItem) => void;
   removeRoomCard: (id: string) => void;
+  updateRoomMentor: (id: string, updates: Partial<RoomMentorItem>) => void;
+  addRoomMentor: (mentor: RoomMentorItem) => void;
+  removeRoomMentor: (id: string) => void;
+  updateCourse: (id: string, updates: Partial<AdminCourseConfigItem>) => void;
+  addBatch: (batch: AdminBatchConfigItem) => void;
+  updateBatch: (id: string, updates: Partial<AdminBatchConfigItem>) => void;
+  removeBatch: (id: string) => void;
 
   isDirty: boolean;
   activeTab: 'hero' | 'events' | 'testimonials' | 'stateHeads' | 'speakersJudges' | 'room';
@@ -56,6 +66,9 @@ interface DraftProviderProps {
   initialSpeakers?: SpeakerItem[];
   initialJudges?: JudgeItem[];
   initialRoomCards?: RoomCardItem[];
+  initialRoomMentors?: RoomMentorItem[];
+  initialCourses?: AdminCourseConfigItem[];
+  initialBatches?: AdminBatchConfigItem[];
   children: React.ReactNode;
   onPublish: (data: {
     siteConfig: SiteConfig;
@@ -65,6 +78,9 @@ interface DraftProviderProps {
     speakers: SpeakerItem[];
     judges: JudgeItem[];
     roomCards: RoomCardItem[];
+    roomMentors: RoomMentorItem[];
+    courses: AdminCourseConfigItem[];
+    batches: AdminBatchConfigItem[];
   }) => Promise<{ success: boolean; error?: string }>;
 }
 
@@ -76,6 +92,9 @@ export function DraftProvider({
   initialSpeakers = [],
   initialJudges = [],
   initialRoomCards = [],
+  initialRoomMentors = [],
+  initialCourses = [],
+  initialBatches = [],
   children,
   onPublish,
 }: DraftProviderProps) {
@@ -87,6 +106,9 @@ export function DraftProvider({
     speakers: initialSpeakers,
     judges: initialJudges,
     roomCards: initialRoomCards,
+    roomMentors: initialRoomMentors,
+    courses: initialCourses,
+    batches: initialBatches,
   });
 
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(initialConfig);
@@ -96,6 +118,9 @@ export function DraftProvider({
   const [speakers, setSpeakers] = useState<SpeakerItem[]>(initialSpeakers);
   const [judges, setJudges] = useState<JudgeItem[]>(initialJudges);
   const [roomCards, setRoomCards] = useState<RoomCardItem[]>(initialRoomCards);
+  const [roomMentors, setRoomMentors] = useState<RoomMentorItem[]>(initialRoomMentors);
+  const [courses, setCourses] = useState<AdminCourseConfigItem[]>(initialCourses);
+  const [batches, setBatches] = useState<AdminBatchConfigItem[]>(initialBatches);
 
   const [activeTab, setActiveTab] = useState<'hero' | 'events' | 'testimonials' | 'stateHeads' | 'speakersJudges' | 'room'>('hero');
   const [viewportMode, setViewportMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
@@ -190,6 +215,41 @@ export function DraftProvider({
     setIsDirty(true);
   };
 
+  const updateRoomMentor = (id: string, updates: Partial<RoomMentorItem>) => {
+    setRoomMentors((prev) => prev.map((m) => (m.id === id ? { ...m, ...updates } : m)));
+    setIsDirty(true);
+  };
+
+  const addRoomMentor = (newMentor: RoomMentorItem) => {
+    setRoomMentors((prev) => [...prev, newMentor]);
+    setIsDirty(true);
+  };
+
+  const removeRoomMentor = (id: string) => {
+    setRoomMentors((prev) => prev.filter((m) => m.id !== id));
+    setIsDirty(true);
+  };
+
+  const updateCourse = (id: string, updates: Partial<AdminCourseConfigItem>) => {
+    setCourses((prev) => prev.map((c) => (c.id === id ? { ...c, ...updates } : c)));
+    setIsDirty(true);
+  };
+
+  const addBatch = (newBatch: AdminBatchConfigItem) => {
+    setBatches((prev) => [...prev, newBatch]);
+    setIsDirty(true);
+  };
+
+  const updateBatch = (id: string, updates: Partial<AdminBatchConfigItem>) => {
+    setBatches((prev) => prev.map((b) => (b.id === id ? { ...b, ...updates } : b)));
+    setIsDirty(true);
+  };
+
+  const removeBatch = (id: string) => {
+    setBatches((prev) => prev.filter((b) => b.id !== id));
+    setIsDirty(true);
+  };
+
   const discardDraft = () => {
     setSiteConfig(baseline.siteConfig);
     setEvents(baseline.events);
@@ -198,6 +258,9 @@ export function DraftProvider({
     setSpeakers(baseline.speakers);
     setJudges(baseline.judges);
     setRoomCards(baseline.roomCards || initialRoomCards || []);
+    setRoomMentors(baseline.roomMentors || initialRoomMentors || []);
+    setCourses(baseline.courses || initialCourses || []);
+    setBatches(baseline.batches || initialBatches || []);
     setIsDirty(false);
   };
 
@@ -216,7 +279,7 @@ export function DraftProvider({
         await new Promise((r) => setTimeout(r, 600)); // Visual pacing for step 1
 
         setPublishStatus('purging_cache');
-        const res = await onPublish({ siteConfig, events, testimonials, stateHeads, speakers, judges, roomCards });
+        const res = await onPublish({ siteConfig, events, testimonials, stateHeads, speakers, judges, roomCards, roomMentors, courses, batches });
 
         if (res.success) {
           setIsDirty(false);
@@ -259,6 +322,16 @@ export function DraftProvider({
         updateRoomCard,
         addRoomCard,
         removeRoomCard,
+        roomMentors,
+        updateRoomMentor,
+        addRoomMentor,
+        removeRoomMentor,
+        courses,
+        updateCourse,
+        batches,
+        addBatch,
+        updateBatch,
+        removeBatch,
         isDirty,
         activeTab,
         setActiveTab,

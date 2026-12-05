@@ -1,8 +1,12 @@
 import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 import { COURSE_LIST } from '@/lib/register/courses';
+import { getAdminCourses, getAdminBatches } from '@/lib/data';
 import { CourseIllustration } from '@/components/register/CourseIllustration';
+
+export const instant = false;
 
 export const metadata: Metadata = {
   title: 'Choose your course. · Lenienttree Academy',
@@ -10,7 +14,34 @@ export const metadata: Metadata = {
     'Live classes taught by founders and mentors. Pick a course, see what you will learn, then register for the next batch.',
 };
 
-export default function CourseSelectionPage() {
+export default async function CourseSelectionPage() {
+  await connection();
+  const [liveCourses, liveBatches] = await Promise.all([
+    getAdminCourses(),
+    getAdminBatches(),
+  ]);
+  const liveMap = new Map(liveCourses.map((c) => [c.slug, c]));
+
+  const nextOpenBatch = liveBatches.find((b) => b.is_open);
+  const formattedNextStartDate = nextOpenBatch?.start_date
+    ? new Date(`${nextOpenBatch.start_date}T00:00:00Z`).toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      })
+    : '9 December 2026';
+  const nextScheduleText = nextOpenBatch?.schedule_text || 'Classes 7:30 PM to 8:30 PM IST';
+
+  const mergedCourses = COURSE_LIST.map((course) => {
+    const live = liveMap.get(course.slug);
+    return {
+      ...course,
+      title: live?.title || course.title,
+      durationBadge: live?.duration_label || course.durationBadge,
+      thumbnailUrl: live?.thumbnail_url || null,
+    };
+  });
   const enrollmentSteps = [
     {
       num: '01',
@@ -81,10 +112,10 @@ export default function CourseSelectionPage() {
             <span className="inline-flex items-center gap-2.5">
               <span className="w-2 h-2 bg-[#FE6500] inline-block flex-none" />
               <span>
-                Next batch starts <strong className="font-semibold">9 December 2026</strong>
+                Next batch starts <strong className="font-semibold">{formattedNextStartDate}</strong>
               </span>
             </span>
-            <span className="text-[#5D5B62]">Classes 7:30 PM to 8:30 PM IST</span>
+            <span className="text-[#5D5B62]">{nextScheduleText}</span>
             <span>
               Fee <strong className="font-semibold">₹8,500</strong>, or pay in parts
             </span>
@@ -93,16 +124,25 @@ export default function CourseSelectionPage() {
 
         {/* Course Cards Grid */}
         <section className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-5 justify-items-center sm:justify-items-stretch">
-          {COURSE_LIST.map((course) => (
+          {mergedCourses.map((course) => (
             <Link
               key={course.slug}
               href={`/register/course/${course.slug}`}
               className="group bg-[#F5EFE3] border border-[#19181D] flex flex-col justify-between transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#19181D] w-[84%] max-w-[280px] sm:w-full sm:max-w-none mx-auto sm:mx-0"
             >
               <div>
-                {/* Top Custom SVG Artwork - Increased size in mobile view */}
+                {/* Top Custom Thumbnail or SVG Artwork */}
                 <div className="border-b border-[#19181D] overflow-hidden [&>div]:h-[195px] sm:[&>div]:h-[165px] [&_svg]:scale-115 sm:[&_svg]:scale-100 [&_svg]:transition-transform">
-                  <CourseIllustration variant={course.illustrationType} />
+                  {course.thumbnailUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={course.thumbnailUrl}
+                      alt={course.title}
+                      className="w-full h-[195px] sm:h-[165px] object-cover"
+                    />
+                  ) : (
+                    <CourseIllustration variant={course.illustrationType} />
+                  )}
                 </div>
 
                 {/* Card Copy */}
