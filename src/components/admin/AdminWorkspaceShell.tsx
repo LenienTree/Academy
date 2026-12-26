@@ -16,7 +16,7 @@ interface AdminWorkspaceShellProps {
 export function AdminWorkspaceShell({ children, userEmail }: AdminWorkspaceShellProps) {
   const pathname = usePathname();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [showPreview, setShowPreview] = useState(true);
+  const [previewOn, setPreviewOn] = useState(true);
   const { isDirty, isPublishing, publishStatus, discardDraft, publishLive } = useDraft();
 
   // Skip shell chrome on the /admin/login route
@@ -28,6 +28,7 @@ export function AdminWorkspaceShell({ children, userEmail }: AdminWorkspaceShell
   const activeNav =
     ADMIN_NAV_ITEMS.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`)) ||
     ADMIN_NAV_ITEMS[0];
+  const showPreview = previewOn && !activeNav.hidePreview;
 
   return (
     <>
@@ -65,17 +66,19 @@ export function AdminWorkspaceShell({ children, userEmail }: AdminWorkspaceShell
 
             {/* Right Controls: Toggle Live Preview, Discard, Publish */}
             <div className="flex items-center gap-2 sm:gap-3 flex-none">
-              <button
-                type="button"
-                onClick={() => setShowPreview((prev) => !prev)}
-                className={`px-3 py-1.5 text-xs font-sans font-semibold border transition-colors ${
-                  showPreview
-                    ? 'bg-[#19181D] text-[#F5EFE3] border-[#19181D]'
-                    : 'bg-white text-[#19181D] border-[#19181D]/40 hover:border-[#19181D]'
-                }`}
-              >
-                {showPreview ? 'Hide Preview' : 'Show Live Preview'}
-              </button>
+              {!activeNav.hidePreview && (
+                <button
+                  type="button"
+                  onClick={() => setPreviewOn((prev) => !prev)}
+                  className={`px-3 py-1.5 text-xs font-sans font-semibold border transition-colors ${
+                    showPreview
+                      ? 'bg-[#19181D] text-[#F5EFE3] border-[#19181D]'
+                      : 'bg-white text-[#19181D] border-[#19181D]/40 hover:border-[#19181D]'
+                  }`}
+                >
+                  {showPreview ? 'Hide Preview' : 'Show Live Preview'}
+                </button>
+              )}
 
               {isDirty && !isBusy && (
                 <button

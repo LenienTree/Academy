@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { COURSE_LIST } from '@/lib/register/courses';
 import { getAdminCourses, getAdminBatches } from '@/lib/data';
+import { formatInr, COURSE_PRICE_INR, PRE_REGISTER_INR } from '@/lib/register/pricing';
 import { CourseIllustration } from '@/components/register/CourseIllustration';
 
 export const dynamic = 'force-dynamic';
@@ -53,7 +54,7 @@ export default async function CourseSelectionPage() {
     },
     {
       num: '03',
-      text: 'Pay ₹1,000 to hold your seat, or pay more now.',
+      text: `Pay ${formatInr(PRE_REGISTER_INR)} to pre-register, or pay in full.`,
     },
     {
       num: '04',
@@ -117,7 +118,8 @@ export default async function CourseSelectionPage() {
             </span>
             <span className="text-[#5D5B62]">{nextScheduleText}</span>
             <span>
-              Fee <strong className="font-semibold">₹8,500</strong>, or pay in parts
+              Fee <strong className="font-semibold">{formatInr(COURSE_PRICE_INR)}</strong>, or{' '}
+              {formatInr(PRE_REGISTER_INR)} to pre-register
             </span>
           </div>
         </section>
@@ -125,9 +127,8 @@ export default async function CourseSelectionPage() {
         {/* Course Cards Grid */}
         <section className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-5 justify-items-center sm:justify-items-stretch">
           {mergedCourses.map((course) => (
-            <Link
+            <article
               key={course.slug}
-              href={`/register/course/${course.slug}`}
               className="group bg-[#F5EFE3] border border-[#19181D] flex flex-col justify-between transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#19181D] w-[84%] max-w-[280px] sm:w-full sm:max-w-none mx-auto sm:mx-0"
             >
               <div>
@@ -156,7 +157,7 @@ export default async function CourseSelectionPage() {
                 </div>
               </div>
 
-              {/* Tags + View Course Footer */}
+              {/* Tags + Actions */}
               <div className="px-5 pb-5 pt-2 space-y-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="px-2 py-0.5 border border-[#19181D]/45 text-[10px] font-mono uppercase tracking-wider text-[#19181D]">
@@ -167,12 +168,24 @@ export default async function CourseSelectionPage() {
                   </span>
                 </div>
 
-                <div className="text-xs font-sans font-semibold text-[#19181D] group-hover:text-[#FE6500] transition-colors flex items-center gap-1">
-                  <span>View course</span>
-                  <span className="transition-transform group-hover:translate-x-1">&rarr;</span>
+                <div className="grid gap-2.5">
+                  <Link
+                    className="btn"
+                    href={`/register/course/${course.slug}/checkout`}
+                    aria-label={`Register now for ${course.title}`}
+                  >
+                    Register now
+                  </Link>
+                  <Link
+                    className="btn line"
+                    href={`/register/course/${course.slug}`}
+                    aria-label={`Learn more about ${course.title}`}
+                  >
+                    Learn more
+                  </Link>
                 </div>
               </div>
-            </Link>
+            </article>
           ))}
         </section>
 

@@ -5,6 +5,8 @@ export interface AdminNavItem {
   group: 'Landing Page Content' | 'People & Community' | 'Course Catalog' | 'Operations';
   description: string;
   badge?: string;
+  /** Page saves by itself, so it has no draft preview. */
+  hidePreview?: boolean;
 }
 
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
@@ -57,5 +59,13 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     group: 'Course Catalog',
     description: 'Configure course names, durations, thumbnails & cohorts',
     badge: 'Courses',
+  },
+  {
+    id: 'coupons',
+    label: 'Coupons',
+    href: '/admin/coupons',
+    group: 'Operations',
+    description: 'Create coupon codes and see how often each was used',
+    hidePreview: true,
   },
 ];

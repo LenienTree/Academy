@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { PROGRAMS, TIERS, REGISTRATION_URL, TBA } from "@/data/academyData";
+import { PROGRAMS, TBA } from "@/data/academyData";
+import { COURSES_DATA } from "@/lib/register/courses";
+import { COURSE_PRICE_INR, PRE_REGISTER_INR, formatInr } from "@/lib/register/pricing";
 import { CourseScheduleOverview } from "@/components/common/CourseScheduleOverview";
 
 interface PageProps {
@@ -45,6 +47,9 @@ export default async function ProgramPage({ params }: PageProps) {
   }
 
   const isLiveClasses = slug === "live-classes" || slug === "full-stack-ai";
+  // "Live classes" covers every course, so let the student pick one first.
+  const registerHref =
+    slug === "full-stack-ai" ? "/register/course/fullstack-ai/checkout" : "/register";
   const otherPrograms = PROGRAMS.filter((p) => p.key !== slug && p.key !== "full-stack-ai");
 
   return (
@@ -70,9 +75,9 @@ export default async function ProgramPage({ params }: PageProps) {
             <div className="cta-row">
               {isLiveClasses ? (
                 <>
-                  <a className="btn" href="#plans">
-                    Choose your plan
-                  </a>
+                  <Link className="btn" href={registerHref}>
+                    Register now
+                  </Link>
                   <a className="btn line" href="#syllabus">
                     View Syllabus ↓
                   </a>
@@ -143,81 +148,32 @@ export default async function ProgramPage({ params }: PageProps) {
         {/* Live Classes Full Curriculum & Schedule Overview */}
         {isLiveClasses && (
           <section className="vsec" id="syllabus">
-            <CourseScheduleOverview showBorder={false} />
+            <CourseScheduleOverview course={COURSES_DATA["fullstack-ai"]} />
           </section>
         )}
 
-        {/* Plans and Tiers */}
-        <section className="vsec" id="plans">
-          <div className="plans-head">
-            <p className="eyebrow">Plans</p>
-            <h2 className="h2">Choose your plan.</h2>
-            <p className="lede">
-              {isLiveClasses
-                ? `Three levels for ${program.title}. Each one includes everything in the one before it.`
-                : `Three levels for ${program.title}. Admissions opening soon.`}
-            </p>
-          </div>
-
-          <div className="tiers">
-            {TIERS.map((tier) => (
-              <article
-                key={tier.name}
-                className={`tier ${tier.top ? "top" : ""}`}
-              >
-                <span className="tag">
-                  {isLiveClasses ? tier.tag : "Coming Soon"}
-                </span>
-                <h3>{tier.name}</h3>
-                <p className="fee">
-                  Fee
-                  {isLiveClasses && tier.fee ? (
-                    <>
-                      <b>{tier.fee}</b>
-                      {tier.deposit && (
-                        <span className="block text-xs font-sans mt-1 opacity-75">
-                          or {tier.deposit} seat deposit
-                        </span>
-                      )}
-                    </>
-                  ) : (
-                    <b className="tba">Coming soon</b>
-                  )}
-                </p>
-                <ul>
-                  {tier.inherit && (
-                    <li className="inh">Everything in {tier.inherit}</li>
-                  )}
-                  {tier.items.map((item, idx) => (
-                    <li key={idx}>{item}</li>
-                  ))}
+        {/* Price */}
+        {isLiveClasses && (
+          <section className="vsec" id="price">
+            <div className="vsec-grid items-center">
+              <h2>One price, everything included.</h2>
+              <div className="grid gap-5 justify-items-start">
+                <p className="h2">{formatInr(COURSE_PRICE_INR)}</p>
+                <ul className="grid gap-2 list-disc pl-5">
+                  <li>All live sessions and mentor-reviewed labs</li>
+                  <li>Weekly exams, minor project and 10-day team hackathon</li>
+                  <li>Recognised Lenienttree Academy certification</li>
                 </ul>
-                {isLiveClasses ? (
-                  <Link
-                    className={`btn ${tier.top ? "" : "line"}`}
-                    href={`/register/course/fullstack-ai?tier=${tier.name.toLowerCase()}`}
-                  >
-                    Choose {tier.name} →
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    disabled
-                    aria-disabled="true"
-                    className={`btn ${tier.top ? "" : "line"} opacity-50 cursor-not-allowed pointer-events-none select-none`}
-                  >
-                    Coming Soon
-                  </button>
-                )}
-              </article>
-            ))}
-          </div>
-          <p className="plan-note">
-            {isLiveClasses
-              ? "One-time full payment includes an instant ₹500 fee waiver. Flexible 2-part split installment plans available at checkout."
-              : "Admissions for this program will open soon. Stay tuned for dates and curriculum details."}
-          </p>
-        </section>
+                <Link className="btn" href={registerHref}>
+                  Register now
+                </Link>
+                <p className="text-sm text-[var(--ink60)]">
+                  Or pay {formatInr(PRE_REGISTER_INR)} to pre-register and the rest before classes begin.
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Other programs cross-navigation */}
         <section className="vsec vend">

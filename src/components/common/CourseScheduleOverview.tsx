@@ -1,21 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
-import { COURSES_DATA, type CourseDefinition } from '@/lib/register/courses';
+import type { CourseDefinition } from '@/lib/register/courses';
 
-export interface CourseScheduleOverviewProps {
-  className?: string;
-  showBorder?: boolean;
-  syllabus?: CourseDefinition;
-}
+type SyllabusCourse = Pick<CourseDefinition, 'highlights' | 'stack' | 'stages'>;
 
-export function CourseScheduleOverview({
-  className = '',
-  showBorder = true,
-  syllabus,
-}: CourseScheduleOverviewProps = {}) {
-  const data = syllabus || COURSES_DATA['fullstack-ai'];
-  const [openIds, setOpenIds] = useState<string[]>([data.stages[0]?.id || 'stage-1']);
+/** Module-by-module syllabus. Everything starts closed so the page stays short. */
+export function CourseScheduleOverview({ course }: { course: SyllabusCourse }) {
+  const [openIds, setOpenIds] = useState<string[]>([]);
 
   const toggleStage = (id: string) => {
     setOpenIds((prev) =>
@@ -24,155 +16,95 @@ export function CourseScheduleOverview({
   };
 
   return (
-    <section className={`py-8 ${showBorder ? 'border-y border-[#19181D]/20' : ''} ${className}`}>
-      <div className="grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-8 lg:gap-12 items-start">
-        {/* Left Column: Sticky Title, Journey Metrics & Stack */}
-        <div className="lg:sticky lg:top-24 space-y-5">
-          <div>
-            <p className="text-[11px] font-sans font-semibold uppercase tracking-[0.18em] text-[#5D5B62]">
-              {data.eyebrow}
-            </p>
-            <h2 className="font-serif text-4xl md:text-5xl text-[#19181D] leading-[1.05] mt-2">
-              How the course runs
-            </h2>
-            <p className="font-sans text-sm text-[#5D5B62] leading-relaxed mt-3">
-              {data.subtitle}
-            </p>
-          </div>
-
-          {/* Journey Key Metrics */}
-          <div className="grid grid-cols-3 gap-2 pt-2">
-            {data.highlights.map((h, i) => (
-              <div
-                key={i}
-                className="p-3 bg-[#EBDBCD] border border-[#19181D]/25"
-              >
-                <span className="block text-[10px] font-sans uppercase tracking-wider text-[#5D5B62]">
-                  {h.label}
-                </span>
-                <strong className="font-serif text-sm md:text-base text-[#19181D] mt-0.5 block">
-                  {h.value}
-                </strong>
-              </div>
-            ))}
-          </div>
-
-          {/* Tech Stack Tags */}
-          <div className="space-y-2 pt-1">
-            <span className="block text-[10px] font-sans font-bold uppercase tracking-widest text-[#5D5B62]">
-              The Stack You Build With
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {data.stack.map((tool) => (
-                <span
-                  key={tool}
-                  className="px-2.5 py-1 bg-[#F5EFE3] border border-[#19181D]/30 text-[11px] font-mono text-[#19181D]"
-                >
-                  {tool}
-                </span>
-              ))}
-            </div>
-          </div>
+    <div className="grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-8 lg:gap-12 items-start">
+      <div className="grid gap-6 lg:sticky lg:top-24">
+        <div className="grid gap-2">
+          <p className="eyebrow">Syllabus</p>
+          <h2 className="h2">How the course runs</h2>
         </div>
 
-        {/* Right Column: Numbered Accordion Boxes */}
-        <div className="space-y-4">
-          {data.stages.map((stage) => {
-            const isOpen = openIds.includes(stage.id);
+        <dl className="grid grid-cols-3 gap-2">
+          {course.highlights.map((h) => (
+            <div key={h.label} className="p-3 bg-[#EBDBCD] border border-[#19181D]/25">
+              <dt className="text-[10px] uppercase tracking-wider text-[#5D5B62]">{h.label}</dt>
+              <dd className="font-serif text-base leading-tight pt-1">{h.value}</dd>
+            </div>
+          ))}
+        </dl>
 
-            return (
-              <div
-                key={stage.id}
-                className="border border-[#19181D] bg-[#F5EFE3] transition-colors"
-              >
-                {/* Accordion Header */}
+        <ul className="flex flex-wrap gap-1.5" aria-label="Tools you will use">
+          {course.stack.map((tool) => (
+            <li key={tool} className="px-2.5 py-1 border border-[#19181D]/30 text-[11px] font-mono">
+              {tool}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="grid gap-3">
+        {course.stages.map((stage) => {
+          const isOpen = openIds.includes(stage.id);
+          const panelId = `${stage.id}-panel`;
+
+          return (
+            <section key={stage.id} className="border border-[#19181D]">
+              <h3>
                 <button
                   type="button"
                   onClick={() => toggleStage(stage.id)}
-                  className="w-full p-5 sm:p-6 flex items-center justify-between gap-4 text-left hover:bg-[#EBDBCD]/35 transition-colors"
                   aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  className="w-full p-4 sm:p-5 flex items-center gap-4 text-left cursor-pointer hover:bg-[#EBDBCD]/50 transition-colors"
                 >
-                  <div className="flex items-center gap-4 min-w-0">
-                    {/* Tangerine Numbered Square */}
-                    <span className="w-8 h-8 flex-none bg-[#FE6500] text-[#19181D] font-serif italic text-lg flex items-center justify-center">
-                      {stage.stepNumber}
-                    </span>
-                    <h3 className="font-serif text-xl sm:text-2xl text-[#19181D] leading-snug">
-                      {stage.title}
-                    </h3>
-                  </div>
-
-                  <div className="flex items-center gap-4 flex-none">
-                    <span className="hidden sm:inline-block text-[11px] font-sans font-semibold uppercase tracking-[0.14em] text-[#5D5B62]">
-                      {stage.dayRangeLabel}
-                    </span>
-                    <span className="text-xl font-sans text-[#19181D] w-5 text-center select-none">
-                      {isOpen ? '−' : '+'}
-                    </span>
-                  </div>
+                  <span className="w-8 h-8 flex-none bg-[#FE6500] italic text-lg flex items-center justify-center">
+                    {stage.stepNumber}
+                  </span>
+                  <span className="flex-1 grid gap-0.5">
+                    <span className="text-xl sm:text-2xl leading-snug">{stage.title}</span>
+                    <span className="font-sans text-xs text-[#5D5B62]">{stage.dayRangeLabel}</span>
+                  </span>
+                  <span className="font-sans text-xl w-5 text-center" aria-hidden="true">
+                    {isOpen ? '−' : '+'}
+                  </span>
                 </button>
+              </h3>
 
-                {/* Accordion Body */}
-                {isOpen && (
-                  <div className="px-5 sm:px-6 pb-6 pt-1 space-y-5">
-                    <div className="sm:hidden text-[11px] font-sans font-semibold uppercase tracking-[0.14em] text-[#FE6500]">
-                      {stage.dayRangeLabel}
-                    </div>
+              <div id={panelId} hidden={!isOpen} className="px-4 sm:px-5 pb-5">
+                <ul className="grid gap-1.5 pb-4">
+                  {stage.summaryPoints.map((point) => (
+                    <li key={point} className="flex items-start gap-2.5 text-sm">
+                      <span className="w-1.5 h-1.5 bg-[#FE6500] mt-[8px] flex-none" />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
 
-                    {/* High-level Stage Bullets with Tangerine Square Markers */}
-                    <ul className="space-y-2.5 pl-1 sm:pl-12">
-                      {stage.summaryPoints.map((pt, i) => (
-                        <li
-                          key={i}
-                          className="flex items-start gap-3 text-sm font-sans text-[#19181D]"
-                        >
-                          <span className="w-2 h-2 bg-[#FE6500] mt-1.5 flex-none" />
-                          <span>{pt}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    {/* Day-by-Day Syllabus Breakdown */}
-                    <div className="pl-0 sm:pl-12 pt-2">
-                      <div className="border-t border-[#19181D]/15 divide-y divide-[#19181D]/15">
-                        {stage.days.map((d) => (
-                          <div key={d.day} className="py-3.5 space-y-1.5">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex items-center gap-2.5">
-                                <span className="px-2 py-0.5 bg-[#19181D] text-[#F5EFE3] font-mono text-[10px] sm:text-[11px] font-semibold tracking-wider">
-                                  DAY {d.day}
-                                </span>
-                                <h4 className="font-serif text-lg sm:text-sm  text-[#19181D]">
-                                  {d.title}
-                                </h4>
-                              </div>
-                              {d.isExam && (
-                                <span className="px-2 py-0.5 bg-[#FE6500] text-[#19181D] text-[10px] font-sans font-bold uppercase tracking-wider">
-                                  Weekly Exam
-                                </span>
-                              )}
-                            </div>
-
-                            <ul className="pl-4 list-disc text-xs font-sans text-[#5D5B62] space-y-1">
-                              {d.topics.map((t, idx) => (
-                                <li key={idx}>{t}</li>
-                              ))}
-                            </ul>
-
-                            <p className="text-xs font-sans text-[#19181D] bg-[#EBDBCD]/60 px-3 py-1.5 border-l-2 border-[#FE6500]">
-                              <strong className="font-semibold">Lab:</strong> {d.lab}
-                            </p>
-                          </div>
-                        ))}
+                <ol className="border-t border-[#19181D]/15 divide-y divide-[#19181D]/15">
+                  {stage.days.map((d) => (
+                    <li key={d.day} className="py-3 grid grid-cols-[3.25rem_1fr] gap-3">
+                      <span className="font-mono text-xs text-[#5D5B62] pt-[3px]">{d.day}</span>
+                      <div className="grid gap-0.5 text-[13px] leading-snug text-[#5D5B62]">
+                        <span className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-[#19181D]">
+                          {d.title}
+                          {d.isExam && (
+                            <span className="px-1.5 py-0.5 bg-[#FE6500] text-[10px] uppercase tracking-wider">
+                              Weekly exam
+                            </span>
+                          )}
+                        </span>
+                        <span>{d.topics.join(' · ')}</span>
+                        <span>
+                          <b className="font-semibold text-[#19181D]">Lab:</b> {d.lab}
+                        </span>
                       </div>
-                    </div>
-                  </div>
-                )}
+                    </li>
+                  ))}
+                </ol>
               </div>
-            );
-          })}
-        </div>
+            </section>
+          );
+        })}
       </div>
-    </section>
+    </div>
   );
 }

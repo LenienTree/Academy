@@ -1,64 +1,75 @@
-export interface RegistrationPayloadInput {
+import type { PaymentOption } from '@/lib/register/pricing';
+
+/** Stored value, then the label shown in the form. */
+export const APPLICANT_ROLES: Record<string, string> = {
+  Student: 'Student',
+  Graduate: 'Recent Graduate',
+  'Working Professional': 'Working Professional',
+  'Aspiring Founder': 'Aspiring Founder',
+};
+
+export interface CheckoutInput {
   course_slug: string;
-  tier: 'sprout' | 'sapling' | 'tree';
-  payment_plan: 'full' | 'installment';
   batch_id: string;
   full_name: string;
   email: string;
   phone: string;
   college: string;
-  graduation_year?: string;
-  city_state?: string;
-  applicant_role?: string;
+  applicant_role: string;
+  city_state: string;
+  coupon_code: string;
+  payment_option: PaymentOption;
 }
 
-export function validateRegistrationInput(data: Partial<RegistrationPayloadInput>): {
-  valid: boolean;
-  errors: Record<string, string>;
+export type CheckoutErrors = Partial<Record<keyof CheckoutInput, string>>;
+
+/** Returns a 10-digit Indian mobile number, or +countrycode for others. */
+export function normalizePhone(raw: string): string | null {
+  const compact = raw.replace(/[\s\-()]/g, '');
+  const indian = compact.replace(/^(\+?91|0)(?=\d{10}$)/, '');
+  if (/^[6-9]\d{9}$/.test(indian)) return indian;
+  if (/^\+(?!91)[1-9]\d{7,14}$/.test(compact)) return compact;
+  return null;
+}
+
+/** Runs in the browser for quick feedback and again on the server, which is the one that counts. */
+export function validateCheckout(body: Record<string, unknown>): {
+  values: CheckoutInput;
+  errors: CheckoutErrors;
 } {
-  const errors: Record<string, string> = {};
+  const text = (key: keyof CheckoutInput) =>
+    typeof body[key] === 'string' ? (body[key] as string).trim() : '';
 
-  const validSlugs = [
-    'fullstack-ai',
-    'vlsi',
-    'ui-ux',
-    'autocad',
-    'cybersecurity',
-    'live-classes',
-  ];
+  const phone = normalizePhone(text('phone'));
+  const role = text('applicant_role');
+  const values: CheckoutInput = {
+    course_slug: text('course_slug'),
+    batch_id: text('batch_id'),
+    full_name: text('full_name'),
+    email: text('email').toLowerCase(),
+    phone: phone ?? '',
+    college: text('college'),
+    applicant_role: Object.hasOwn(APPLICANT_ROLES, role) ? role : 'Student',
+    city_state: text('city_state').slice(0, 120),
+    coupon_code: text('coupon_code').toUpperCase(),
+    payment_option: body.payment_option === 'full' ? 'full' : 'preregister',
+  };
 
-  if (!data.course_slug || !validSlugs.includes(data.course_slug)) {
-    errors.course_slug = 'Please select a valid course for registration.';
-  }
-
-  if (!data.tier || !['sprout', 'sapling', 'tree'].includes(data.tier)) {
-    errors.tier = 'Please select a valid tier.';
-  }
-
-  if (!data.payment_plan || !['full', 'installment'].includes(data.payment_plan)) {
-    errors.payment_plan = 'Please select a payment plan.';
-  }
-
-  if (!data.full_name || data.full_name.trim().length < 2) {
+  const errors: CheckoutErrors = {};
+  if (values.full_name.length < 2 || values.full_name.length > 100) {
     errors.full_name = 'Enter your full name.';
   }
-
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!data.email || !emailRegex.test(data.email.trim())) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email) || values.email.length > 100) {
     errors.email = 'Enter a valid email address.';
   }
-
-  const cleanPhone = (data.phone || '').replace(/[\s\-+]/g, '');
-  if (cleanPhone.length < 10) {
-    errors.phone = 'Enter a valid 10-digit phone number.';
+  if (!phone) {
+    errors.phone = 'Enter a valid 10-digit mobile number.';
   }
-
-  if (!data.college || data.college.trim().length < 2) {
+  if (values.college.length < 2 || values.college.length > 200) {
     errors.college = 'Enter your college or organization name.';
   }
-
-  return {
-    valid: Object.keys(errors).length === 0,
-    errors,
-  };
+  if (body.payment_option !== 'full' && body.payment_option !== 'preregister') {
+    errors.payment_option = 'Choose how you want to pay.';
+  }
+  return { values, errors };
 }

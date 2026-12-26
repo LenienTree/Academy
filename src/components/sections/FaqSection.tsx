@@ -28,7 +28,7 @@ export function FaqSection() {
             <summary>How does FullStack+AI work, and what does it cost?</summary>
             <p>
               It is 17 days of theory followed by 13 days of project building. The
-              full program is ₹8,500.
+              full program is ₹12,500, or ₹1,000 now to pre-register.
             </p>
           </details>
           <details>

@@ -1,3 +1,5 @@
+import type { PaymentOption } from '@/lib/register/pricing';
+
 export type SiteConfig = {
   id: string;
   eyebrow: string;
@@ -154,9 +156,18 @@ export interface Database {
         Update: Partial<RegistrationRecord>;
         Relationships: [];
       };
+      coupons: {
+        Row: CouponRecord;
+        Insert: Partial<CouponRecord>;
+        Update: Partial<CouponRecord>;
+        Relationships: [];
+      };
     };
     Views: {
-      [_ in never]: never;
+      coupon_usage: {
+        Row: { coupon_code: string; paid_count: number };
+        Relationships: [];
+      };
     };
     Functions: {
       [_ in never]: never;
@@ -172,8 +183,15 @@ export interface Database {
 
 // APPEND to src/types/database.ts
 
-export type ProgramTierKey = 'sprout' | 'sapling' | 'tree';
-export type PaymentPlanKey = 'full' | 'installment';
+export type CouponRecord = {
+  id: string;
+  code: string;
+  final_price_inr: number;
+  max_uses: number | null;
+  expires_at: string | null;
+  is_active: boolean;
+  created_at: string;
+};
 
 export type RoomMentorItem = {
   id: string;
@@ -211,21 +229,6 @@ export type AdminBatchConfigItem = {
   updated_at?: string;
 };
 
-export interface CourseCatalogItem {
-  slug: string;
-  program_category: 'live-classes' | 'offline-internship' | 'career-accelerator';
-  title: string;
-  eyebrow: string;
-  subtitle: string;
-  duration_label: string;
-  schedule_summary: string;
-  starting_price_inr: number;
-  is_available: boolean;
-  coming_soon_label?: string;
-  highlights: string[];
-  curriculum_phases: { phase: string; days: string; summary: string }[];
-}
-
 export type BatchItem = {
   id: string;
   course_id?: string;
@@ -251,25 +254,22 @@ export type RegistrationRecord = {
   course_slug: string;
   program_slug?: string;
   course_id?: string;
-  tier: ProgramTierKey;
-  payment_plan: PaymentPlanKey;
+  payment_plan: PaymentOption;
   batch_id: string | null;
   full_name: string;
   email: string;
   phone: string;
-  college: string;
   college_or_company?: string;
-  graduation_year?: string | null;
   city_state?: string | null;
   applicant_role?: string | null;
   total_fee_inr: number;
   amount_inr: number;
   balance_due_inr: number;
-  payment_mode: 'hold' | 'razorpay';
+  coupon_code: string | null;
+  payment_mode: string;
   payment_status: string;
-  razorpay_order_id?: string | null;
-  razorpay_payment_id?: string | null;
-  razorpay_signature?: string | null;
+  cashfree_order_id: string | null;
+  paid_at: string | null;
   created_at: string;
   updated_at?: string;
 };

@@ -156,6 +156,25 @@ Access the production build at `http://localhost:3000`.
 
 ---
 
+## 💳 Payments & Coupons Setup
+
+Course price and pre-register amount live in `src/lib/register/pricing.ts`. Coupons are managed at `/admin/coupons`.
+
+1. Run `supabase/migrations/20261227_coupons_and_cashfree.sql` in the Supabase SQL Editor.
+2. Set these on the server: in `.env.local` for local runs, or with `npx wrangler secret put NAME` on Cloudflare.
+
+| Name | Value |
+| --- | --- |
+| `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY` | API keys from the Cashfree dashboard |
+| `CASHFREE_ENV` | `sandbox` (default) or `production`; must match the keys |
+| `SUPABASE_SERVICE_ROLE_KEY` | The `service_role` key, not the anon key |
+| `ADMIN_EMAILS` | Comma-separated emails that already have an admin login |
+| `SITE_URL` | Optional. Public address, if it differs from the one the server sees |
+
+3. For live payments, whitelist the site's domain in the Cashfree dashboard.
+
+---
+
 ## 🎨 Key Features & User Interactions
 
 1. **Split-Navigation Header (`Header.tsx`)**:

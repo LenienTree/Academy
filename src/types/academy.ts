@@ -87,16 +87,6 @@ export interface ProgramInfo {
   courseImg?: string;
 }
 
-export interface ProgramTier {
-  name: string;
-  tag: string;
-  inherit?: string;
-  top?: boolean;
-  items: string[];
-  fee?: string;
-  deposit?: string;
-}
-
 export interface Pillar {
   key: string;
   title: string;

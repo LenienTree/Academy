@@ -2,9 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export function Header() {
   const progRef = useRef<HTMLSpanElement>(null);
+  const pathname = usePathname();
+  const isRegistering = pathname === "/register" || pathname.startsWith("/register/");
 
   useEffect(() => {
     let ticking = false;
@@ -72,12 +75,14 @@ export function Header() {
             <Link href="/#programs">Program</Link>
             <Link href="/#speakers">Experts</Link>
           </nav>
-          <Link
-            className="btn reg"
-            href="/register"
-          >
-            Register
-          </Link>
+          {!isRegistering && (
+            <Link
+              className="btn reg"
+              href="/register"
+            >
+              Register
+            </Link>
+          )}
         </div>
       </div>
 
@@ -86,7 +91,7 @@ export function Header() {
         <Link href="/#events">Events</Link>
         <Link href="/#programs">Program</Link>
         <Link href="/#speakers">Experts</Link>
-        <Link href="/register">Register</Link>
+        {!isRegistering && <Link href="/register">Register</Link>}
       </nav>
 
       <div className="prog" aria-hidden="true">

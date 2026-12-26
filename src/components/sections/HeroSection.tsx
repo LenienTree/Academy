@@ -89,7 +89,7 @@ export function HeroSection({ siteConfig }: HeroSectionProps = {}) {
           <div className="cta-row">
             <Link
               className="btn reg"
-              href={regUrl.startsWith("/") ? regUrl : "/register/course/fullstack-ai"}
+              href={regUrl.startsWith("/") ? regUrl : "/register"}
             >
               Join Courses
             </Link>

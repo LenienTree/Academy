@@ -1,5 +1,6 @@
 'use server';
 
+import { canEditSite, getSignedInEmail } from '@/lib/admin/access';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import type { SiteConfig, EventItem, TestimonialItem, StateHeadItem, SpeakerItem, JudgeItem, RoomCardItem, RoomMentorItem, AdminCourseConfigItem, AdminBatchConfigItem } from '@/types/database';
@@ -16,6 +17,10 @@ export async function publishAcademyContent(payload: {
   courses?: AdminCourseConfigItem[];
   batches?: AdminBatchConfigItem[];
 }) {
+  if (!canEditSite(await getSignedInEmail())) {
+    return { success: false, error: 'This account is not allowed to publish.' };
+  }
+
   const supabase = await createClient();
 
   // 1. Commit site_config

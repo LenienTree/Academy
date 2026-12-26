@@ -12,7 +12,7 @@ export function ProgramsSection() {
           <p className="eyebrow">The pathway</p>
           <h2 className="h2">Three ways in.</h2>
           <p className="lede">
-            Open a program to see what is inside and choose your plan.
+            Open a program to see what is inside.
           </p>
         </div>
 
@@ -50,7 +50,7 @@ export function ProgramsSection() {
                 </div>
                 <p className="!mt-2">{program.description}</p>
                 <span className="more !mt-3.5">
-                  {isComingSoon ? "Coming Soon →" : "See plans →"}
+                  {isComingSoon ? "Coming Soon →" : "See details →"}
                 </span>
               </Link>
             );
