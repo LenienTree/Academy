@@ -1,4 +1,6 @@
 import LandingExperience from "@/components/home/LandingExperience";
+import { ArticlesSection } from "@/components/sections/ArticlesSection";
+import { JsonLd } from "@/components/common/JsonLd";
 import { connection } from "next/server";
 import {
   getSiteConfig,
@@ -35,11 +37,9 @@ export default async function HomePage() {
         speakers={speakers}
         judges={judges}
         roomMentors={roomMentors}
+        articlesSection={<ArticlesSection />}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_DATA) }}
-      />
+      <JsonLd data={SITE_DATA} />
     </>
   );
 }

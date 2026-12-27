@@ -34,6 +34,8 @@ export interface LandingExperienceProps {
   speakers?: DbSpeakerItem[];
   judges?: DbJudgeItem[];
   roomMentors?: DbRoomMentorItem[];
+  /** Rendered on the server, so the articles stay out of the browser code. */
+  articlesSection?: React.ReactNode;
 }
 
 function ModalsHost() {
@@ -62,6 +64,7 @@ export function LandingExperience({
   speakers,
   judges,
   roomMentors,
+  articlesSection,
 }: LandingExperienceProps = {}) {
   return (
     <ModalProvider>
@@ -75,6 +78,7 @@ export function LandingExperience({
       <SpeakersJudgesSection speakers={speakers} judges={judges} />
       <ProgramsSection />
       <FaqSection />
+      {articlesSection}
       <ClosingCtaSection />
       <ModalsHost />
     </ModalProvider>

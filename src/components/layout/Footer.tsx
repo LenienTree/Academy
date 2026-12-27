@@ -40,6 +40,9 @@ export function Footer() {
           <Link href="/#faq" className="hover:text-tangerine transition-colors">
             FAQ
           </Link>
+          <Link href="/articles" className="hover:text-tangerine transition-colors">
+            Articles
+          </Link>
         </nav>
 
         <div className="flex flex-wrap justify-between items-center gap-x-6 gap-y-3 w-full text-[rgba(245,239,227,0.65)] text-[12px]">

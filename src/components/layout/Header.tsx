@@ -44,7 +44,7 @@ export function Header() {
         <nav className="nav nl" aria-label="Main sections">
           <Link href="/#story">About</Link>
           <Link href="/#events">Events</Link>
-
+          <Link href="/articles">Articles</Link>
         </nav>
 
         <Link
@@ -89,9 +89,9 @@ export function Header() {
       <nav className="nav-m" aria-label="Sections">
         <Link href="/#story">About</Link>
         <Link href="/#events">Events</Link>
+        <Link href="/articles">Articles</Link>
         <Link href="/#programs">Program</Link>
         <Link href="/#speakers">Experts</Link>
-        {!isRegistering && <Link href="/register">Register</Link>}
       </nav>
 
       <div className="prog" aria-hidden="true">
