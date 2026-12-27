@@ -22,7 +22,8 @@ export default function TermsPage() {
       <PolicySection title="2. Courses">
         <p>
           Each course page shows what the course covers, how long it runs and how it is taught. Batch
-          dates and class times are shown when you register.
+          dates and class times are shown when you register. If the next batch has no date yet, we
+          will contact you to confirm it.
         </p>
       </PolicySection>
 

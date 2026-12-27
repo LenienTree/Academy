@@ -4,6 +4,7 @@ import { connection } from 'next/server';
 import type { Metadata } from 'next';
 import { CheckoutForm } from '@/components/register/CheckoutForm';
 import { getOpenBatches, loadCourse } from '@/lib/register/loadCourse';
+import { isAdminClientConfigured } from '@/lib/supabase/admin';
 
 export const metadata: Metadata = {
   title: 'Register | Lenienttree Academy',
@@ -27,6 +28,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ slug:
       </div>
       <CheckoutForm
         courseSlug={course.slug}
+        acceptsCoupons={isAdminClientConfigured()}
         batches={batches.map((b) => ({
           id: b.id,
           name: b.name || b.label || 'Upcoming batch',

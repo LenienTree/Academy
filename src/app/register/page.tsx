@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { COURSE_LIST } from '@/lib/register/courses';
 import { getAdminCourses, getAdminBatches } from '@/lib/data';
+import { getTodayInIndia } from '@/lib/register/loadCourse';
 import { formatInr, COURSE_PRICE_INR, PRE_REGISTER_INR } from '@/lib/register/pricing';
 import { CourseIllustration } from '@/components/register/CourseIllustration';
 
@@ -23,7 +24,7 @@ export default async function CourseSelectionPage() {
   ]);
   const liveMap = new Map(liveCourses.map((c) => [c.slug, c]));
 
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  const today = getTodayInIndia();
   const nextOpenBatch = liveBatches.find((b) => b.is_open && b.start_date >= today);
   const formattedNextStartDate = nextOpenBatch
     ? new Date(`${nextOpenBatch.start_date}T00:00:00Z`).toLocaleDateString('en-GB', {

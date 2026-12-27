@@ -3,7 +3,7 @@ import { connection } from 'next/server';
 import type { Metadata } from 'next';
 import { RetryPayment } from '@/components/register/RetryPayment';
 import { getCashfreeMode } from '@/lib/payments/cashfree';
-import { syncPayment, type PaymentState } from '@/lib/payments/syncPayment';
+import { getPayment, recordPayment, type Payment } from '@/lib/payments/payment';
 import { COURSES_DATA, type CourseSlug } from '@/lib/register/courses';
 import { formatInr } from '@/lib/register/pricing';
 
@@ -31,10 +31,10 @@ export default async function PaymentStatusPage({
   await connection();
   const { order_id: orderId } = await searchParams;
 
-  let payment: PaymentState | null = null;
+  let payment: Payment | null = null;
   if (typeof orderId === 'string' && /^lta_[0-9a-f]{32}$/.test(orderId)) {
     try {
-      payment = await syncPayment(orderId);
+      payment = await getPayment(orderId);
     } catch (err) {
       console.error('Payment status check failed:', err);
       return (
@@ -66,12 +66,16 @@ export default async function PaymentStatusPage({
     );
   }
 
+  // Cashfree has the final word on a payment, so a database problem must not hide it.
+  // The webhook tries the save again.
+  await recordPayment(payment).catch((err) => console.error('Payment not recorded:', err));
+
   const { registration, isPaid, order } = payment;
   const courseTitle =
     COURSES_DATA[registration.course_slug as CourseSlug]?.title ?? registration.course_slug;
 
   if (!isPaid) {
-    const canRetry = order?.order_status === 'ACTIVE';
+    const canRetry = order.order_status === 'ACTIVE';
     return (
       <Shell title="Payment not completed.">
         <p>

@@ -12,6 +12,17 @@ export interface CashfreeOrder {
   order_currency: string;
   order_status: 'ACTIVE' | 'PAID' | 'EXPIRED' | 'TERMINATED' | 'TERMINATION_REQUESTED';
   payment_session_id: string;
+  customer_details: { customer_email: string; customer_phone: string };
+  order_tags: Record<string, string> | null;
+}
+
+class CashfreeError extends Error {
+  constructor(
+    readonly status: number,
+    message: string
+  ) {
+    super(`Cashfree ${status}: ${message}`);
+  }
 }
 
 export function getCashfreeMode(): CashfreeMode {
@@ -38,7 +49,7 @@ async function callCashfree(path: string, init: RequestInit = {}): Promise<Cashf
   });
   const body = await response.json().catch(() => null);
   if (!response.ok || !body) {
-    throw new Error(`Cashfree ${response.status}: ${body?.message ?? 'no message'}`);
+    throw new CashfreeError(response.status, body?.message ?? 'no message');
   }
   return body;
 }
@@ -47,9 +58,11 @@ export function createOrder(order: {
   orderId: string;
   amountInr: number;
   customer: { id: string; name: string; email: string; phone: string };
+  note: string;
+  tags: Record<string, string>;
   origin: string;
 }): Promise<CashfreeOrder> {
-  const { orderId, amountInr, customer, origin } = order;
+  const { orderId, amountInr, customer, note, tags, origin } = order;
   return callCashfree('/orders', {
     method: 'POST',
     body: JSON.stringify({
@@ -64,6 +77,9 @@ export function createOrder(order: {
         customer_email: customer.email,
         customer_phone: customer.phone,
       },
+      // Cashfree only accepts these characters in a note, and at most 250 of them.
+      order_note: note.replace(/[^A-Za-z0-9 ,.:!?_*-]+/g, ' ').replace(/ {2,}/g, ' ').slice(0, 250),
+      order_tags: tags,
       order_meta: {
         return_url: `${origin}/register/status?order_id=${orderId}`,
         // Cashfree only accepts https here, so local runs rely on the return page.
@@ -75,8 +91,14 @@ export function createOrder(order: {
   });
 }
 
-export function getOrder(orderId: string): Promise<CashfreeOrder> {
-  return callCashfree(`/orders/${encodeURIComponent(orderId)}`);
+/** Null when Cashfree has no order with this ID. */
+export async function getOrder(orderId: string): Promise<CashfreeOrder | null> {
+  try {
+    return await callCashfree(`/orders/${encodeURIComponent(orderId)}`);
+  } catch (err) {
+    if (err instanceof CashfreeError && err.status === 404) return null;
+    throw err;
+  }
 }
 
 /** The signature covers the exact bytes Cashfree sent, so pass the unparsed body. */

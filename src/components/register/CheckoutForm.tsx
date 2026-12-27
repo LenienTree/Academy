@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { LockKeyhole } from 'lucide-react';
 import { onReturnFromCashfree, openCashfree } from '@/lib/payments/openCashfree';
 import {
   COURSE_PRICE_INR,
@@ -17,6 +18,8 @@ import {
 
 interface CheckoutFormProps {
   courseSlug: string;
+  /** Coupons live in the database, so the field stays hidden until that is connected. */
+  acceptsCoupons: boolean;
   batches: { id: string; name: string; startDate: string; schedule: string }[];
 }
 
@@ -56,7 +59,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   );
 }
 
-export function CheckoutForm({ courseSlug, batches }: CheckoutFormProps) {
+export function CheckoutForm({ courseSlug, acceptsCoupons, batches }: CheckoutFormProps) {
   const [details, setDetails] = useState({
     full_name: '',
     email: '',
@@ -200,7 +203,7 @@ export function CheckoutForm({ courseSlug, batches }: CheckoutFormProps) {
           </select>
         </div>
 
-        {batches.length > 0 && (
+        {batches.length > 0 ? (
           <div className="sm:col-span-2 grid gap-1.5">
             <label htmlFor="batch_id" className={LABEL_CLASS}>
               Batch
@@ -221,6 +224,10 @@ export function CheckoutForm({ courseSlug, batches }: CheckoutFormProps) {
             </select>
             <FieldError id="batch_id-error" message={errors.batch_id} />
           </div>
+        ) : (
+          <p className="sm:col-span-2 text-sm text-[#5D5B62]">
+            The next batch dates are coming soon. We will contact you to confirm yours.
+          </p>
         )}
       </section>
 
@@ -256,7 +263,7 @@ export function CheckoutForm({ courseSlug, batches }: CheckoutFormProps) {
           </div>
         </dl>
 
-        {!coupon && (
+        {acceptsCoupons && !coupon && (
           <form onSubmit={applyCoupon} className="grid gap-1.5" noValidate>
             <label htmlFor="coupon_code" className={LABEL_CLASS}>
               Coupon code
@@ -286,6 +293,13 @@ export function CheckoutForm({ courseSlug, batches }: CheckoutFormProps) {
         )}
 
         <div className="grid gap-3 pt-1">
+          <div className="flex items-center gap-3 p-3 bg-white border border-[#19181D]/25">
+            <LockKeyhole size={20} aria-hidden="true" className="flex-none" />
+            <span className="grid text-sm">
+              <b className="font-semibold">Secure payment by Cashfree</b>
+              <span className="text-[#5D5B62]">UPI, cards, net banking, wallets and EMI</span>
+            </span>
+          </div>
           <button type="button" onClick={() => pay('full')} disabled={isBusy} className="btn disabled:opacity-50">
             {payingWith === 'full' ? 'Opening payment…' : `Pay in full · ${formatInr(full.payNowInr)}`}
           </button>
@@ -296,7 +310,6 @@ export function CheckoutForm({ courseSlug, batches }: CheckoutFormProps) {
           </button>
           <span className="text-xs text-[#5D5B62]">
             Pre-registering leaves {formatInr(preregister.balanceInr)} to pay before classes begin.
-            You will pay on Cashfree&apos;s secure page.
           </span>
           <span className="text-xs text-[#5D5B62]">
             By paying, you agree to the{' '}

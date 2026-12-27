@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { isCashfreeConfigured, isValidWebhook } from '@/lib/payments/cashfree';
-import { syncPayment } from '@/lib/payments/syncPayment';
+import { getPayment, recordPayment } from '@/lib/payments/payment';
 
 /** Records payments even when the student closes the tab before returning to the site. */
 export async function POST(request: Request) {
@@ -13,7 +13,8 @@ export async function POST(request: Request) {
 
   try {
     const orderId = JSON.parse(rawBody)?.data?.order?.order_id;
-    if (typeof orderId === 'string') await syncPayment(orderId);
+    const payment = typeof orderId === 'string' ? await getPayment(orderId) : null;
+    if (payment) await recordPayment(payment);
     return NextResponse.json({ received: true });
   } catch (err) {
     // Any status other than 200 makes Cashfree send the webhook again later.

@@ -160,18 +160,19 @@ Access the production build at `http://localhost:3000`.
 
 Course price and pre-register amount live in `src/lib/register/pricing.ts`. Coupons are managed at `/admin/coupons`.
 
-1. Run `supabase/migrations/20261227_coupons_and_cashfree.sql` in the Supabase SQL Editor.
-2. Set these on the server: in `.env.local` for local runs, or with `npx wrangler secret put NAME` on Cloudflare.
+Payments only need the two Cashfree keys. Each Cashfree order carries the full registration, so until the database is connected, registrations are in the Cashfree dashboard and the coupon field stays hidden. To save registrations in Supabase and turn on coupons, run `supabase/migrations/20261227_coupons_and_cashfree.sql` in the Supabase SQL Editor first, then set `SUPABASE_SERVICE_ROLE_KEY` and `ADMIN_EMAILS`.
+
+Set these on the server: in `.env.local` for local runs, or with `npx wrangler secret put NAME` on Cloudflare.
 
 | Name | Value |
 | --- | --- |
 | `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY` | API keys from the Cashfree dashboard |
-| `CASHFREE_ENV` | `sandbox` (default) or `production`; must match the keys |
+| `CASHFREE_ENV` | Must match the keys. `production` on the live site (from `.env.production`), `sandbox` otherwise |
 | `SUPABASE_SERVICE_ROLE_KEY` | The `service_role` key, not the anon key |
 | `ADMIN_EMAILS` | Comma-separated emails that already have an admin login |
 | `SITE_URL` | Optional. Public address, if it differs from the one the server sees |
 
-3. For live payments, whitelist the site's domain in the Cashfree dashboard.
+For live payments, whitelist the site's domain in the Cashfree dashboard.
 
 ---
 

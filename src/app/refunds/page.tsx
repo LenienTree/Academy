@@ -15,7 +15,7 @@ export default function RefundsPage() {
         <p>
           The {formatInr(PRE_REGISTER_INR)} pre-registration payment holds your seat and is not
           refundable. Full course payments are also not refundable. Please read the syllabus and
-          check the batch dates before you pay.
+          check any batch dates shown before you pay.
         </p>
       </PolicySection>
 

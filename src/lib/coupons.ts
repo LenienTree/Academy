@@ -1,5 +1,5 @@
 import 'server-only';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient, isAdminClientConfigured } from '@/lib/supabase/admin';
 import { COUPON_CODE_PATTERN, COURSE_PRICE_INR } from '@/lib/register/pricing';
 
 export type CouponResult =
@@ -10,6 +10,9 @@ export async function checkCoupon(rawCode: string): Promise<CouponResult> {
   const code = rawCode.trim().toUpperCase();
   if (!COUPON_CODE_PATTERN.test(code)) {
     return { ok: false, message: 'This coupon code is not valid.' };
+  }
+  if (!isAdminClientConfigured()) {
+    return { ok: false, message: 'Coupon codes are not available yet.' };
   }
 
   const db = createAdminClient();

@@ -25,7 +25,14 @@ export async function loadCourse(slug: string): Promise<LoadedCourse | null> {
   };
 }
 
+/** Today in India as YYYY-MM-DD, to compare with batch start dates. */
+export function getTodayInIndia(): string {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+}
+
+/** Batches a student can still join from the first class. */
 export async function getOpenBatches(course: LoadedCourse): Promise<BatchItem[]> {
+  const today = getTodayInIndia();
   const supabase = await createClient();
   const { data } = await supabase
     .from('batches')
@@ -36,6 +43,7 @@ export async function getOpenBatches(course: LoadedCourse): Promise<BatchItem[]>
     (b) =>
       b.is_open !== false &&
       b.is_active !== false &&
+      b.start_date >= today &&
       (b.course_id
         ? b.course_id === course.courseId
         : !b.course_slug || b.course_slug === course.slug || b.course_slug === 'live-classes')
