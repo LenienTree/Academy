@@ -23,6 +23,22 @@ export interface CheckoutInput {
 
 export type CheckoutErrors = Partial<Record<keyof CheckoutInput, string>>;
 
+/** Swaps curly quotes, accents and the like for plain characters, and drops invisible ones. */
+function toPlainText(raw: string): string {
+  return raw
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036F]|\p{Cf}/gu, '')
+    .replace(/[\u2018\u2019\u02BC]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Cashfree refuses orders whose details contain anything else. */
+const PLAIN_TEXT = /^[\x20-\x7E]*$/;
+const PLAIN_TEXT_ERROR = 'Please type this in English letters.';
+
 /** Returns a 10-digit Indian mobile number, or +countrycode for others. */
 export function normalizePhone(raw: string): string | null {
   const compact = raw.replace(/[\s\-()]/g, '');
@@ -38,7 +54,7 @@ export function validateCheckout(body: Record<string, unknown>): {
   errors: CheckoutErrors;
 } {
   const text = (key: keyof CheckoutInput) =>
-    typeof body[key] === 'string' ? (body[key] as string).trim() : '';
+    typeof body[key] === 'string' ? toPlainText(body[key] as string) : '';
 
   const phone = normalizePhone(text('phone'));
   const role = text('applicant_role');
@@ -58,8 +74,14 @@ export function validateCheckout(body: Record<string, unknown>): {
   const errors: CheckoutErrors = {};
   if (values.full_name.length < 2 || values.full_name.length > 100) {
     errors.full_name = 'Enter your full name.';
+  } else if (!PLAIN_TEXT.test(values.full_name)) {
+    errors.full_name = PLAIN_TEXT_ERROR;
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email) || values.email.length > 100) {
+  if (
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email) ||
+    !PLAIN_TEXT.test(values.email) ||
+    values.email.length > 100
+  ) {
     errors.email = 'Enter a valid email address.';
   }
   if (!phone) {
@@ -67,6 +89,11 @@ export function validateCheckout(body: Record<string, unknown>): {
   }
   if (values.college.length < 2 || values.college.length > 200) {
     errors.college = 'Enter your college or organization name.';
+  } else if (!PLAIN_TEXT.test(values.college)) {
+    errors.college = PLAIN_TEXT_ERROR;
+  }
+  if (!PLAIN_TEXT.test(values.city_state)) {
+    errors.city_state = PLAIN_TEXT_ERROR;
   }
   if (body.payment_option !== 'full' && body.payment_option !== 'preregister') {
     errors.payment_option = 'Choose how you want to pay.';

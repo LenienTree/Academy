@@ -10,7 +10,7 @@ export type Registration = Omit<
 /**
  * Every Cashfree order carries the whole registration, so a payment can always be matched to its
  * student, even when the database is not set up yet or could not be reached.
- * Cashfree allows 10 tags, each 1 to 255 characters long.
+ * Cashfree allows 10 tags, each 1 to 255 plain English characters long; validate.ts makes sure of it.
  */
 export function toOrderTags(registration: Registration): Record<string, string> {
   const tags: Record<string, string | null | undefined> = {
