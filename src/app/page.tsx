@@ -9,6 +9,7 @@ import {
   getJudges,
   getRoomMentors,
 } from "@/lib/data";
+import { SITE_DATA } from "@/lib/site";
 
 export default async function HomePage() {
   await connection();
@@ -25,14 +26,20 @@ export default async function HomePage() {
     ]);
 
   return (
-    <LandingExperience
-      siteConfig={siteConfig}
-      events={events}
-      testimonials={testimonials}
-      stateHeads={stateHeads}
-      speakers={speakers}
-      judges={judges}
-      roomMentors={roomMentors}
-    />
+    <>
+      <LandingExperience
+        siteConfig={siteConfig}
+        events={events}
+        testimonials={testimonials}
+        stateHeads={stateHeads}
+        speakers={speakers}
+        judges={judges}
+        roomMentors={roomMentors}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_DATA) }}
+      />
+    </>
   );
 }

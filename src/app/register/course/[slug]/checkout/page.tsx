@@ -8,6 +8,7 @@ import { isAdminClientConfigured } from '@/lib/supabase/admin';
 
 export const metadata: Metadata = {
   title: 'Register | Lenienttree Academy',
+  robots: { index: false },
 };
 
 export default async function CheckoutPage({ params }: { params: Promise<{ slug: string }> }) {

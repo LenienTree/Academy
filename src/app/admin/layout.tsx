@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { canEditSite, getSignedInEmail } from '@/lib/admin/access';
 import { logout } from '@/app/admin/actions';
@@ -19,6 +20,11 @@ import { AdminWorkspaceShell } from '@/components/admin/AdminWorkspaceShell';
 import { publishAcademyContent } from '@/app/admin/actions/publish';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Admin | Lenienttree Academy',
+  robots: { index: false },
+};
 
 export default async function AdminRootLayout({ children }: { children: React.ReactNode }) {
   await connection();
