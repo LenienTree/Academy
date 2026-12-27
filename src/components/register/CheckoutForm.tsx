@@ -298,6 +298,17 @@ export function CheckoutForm({ courseSlug, batches }: CheckoutFormProps) {
             Pre-registering leaves {formatInr(preregister.balanceInr)} to pay before classes begin.
             You will pay on Cashfree&apos;s secure page.
           </span>
+          <span className="text-xs text-[#5D5B62]">
+            By paying, you agree to the{' '}
+            <a href="/terms" target="_blank" className="underline">
+              Terms and Conditions
+            </a>
+            . Payments are{' '}
+            <a href="/refunds" target="_blank" className="underline">
+              not refundable
+            </a>{' '}
+            unless we cancel your batch.
+          </span>
           <FieldError id="form-error" message={formError} />
         </div>
       </section>

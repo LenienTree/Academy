@@ -42,9 +42,20 @@ export function Footer() {
           </Link>
         </nav>
 
-        <small className="block w-full text-[rgba(245,239,227,0.65)] text-[12px]">
-          Learn it live. Build it real. · © 2026 Lenienttree
-        </small>
+        <div className="flex flex-wrap justify-between items-center gap-x-6 gap-y-3 w-full text-[rgba(245,239,227,0.65)] text-[12px]">
+          <small className="text-[12px]">Learn it live. Build it real. · © 2026 Lenienttree</small>
+          <nav className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Policies">
+            <Link href="/contact" className="hover:text-tangerine transition-colors">
+              Contact Us
+            </Link>
+            <Link href="/terms" className="hover:text-tangerine transition-colors">
+              Terms and Conditions
+            </Link>
+            <Link href="/refunds" className="hover:text-tangerine transition-colors">
+              Refunds and Cancellations
+            </Link>
+          </nav>
+        </div>
       </div>
     </footer>
   );

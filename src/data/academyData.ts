@@ -14,6 +14,7 @@ export const REGISTRATION_URL = "/register/course/fullstack-ai";
 export const TBA = "To be added";
 export const LINKEDIN_URL = "https://www.linkedin.com/";
 export const IN_URL = LINKEDIN_URL;
+export const SUPPORT_EMAIL = "support@lenienttree.com";
 export const INSVG =
   '<svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" fill="#0A66C2"/><circle cx="10.5" cy="10.5" r="2.5" fill="#fff"/><rect x="8.3" y="14.5" width="4.4" height="13" fill="#fff"/><path fill="#fff" d="M15.5 14.5h4.2v1.9c.7-1.2 2.1-2.2 4.2-2.2 4.2 0 5 2.8 5 6.4v6.9h-4.4v-6.1c0-1.5 0-3.3-2-3.3s-2.3 1.5-2.3 3.2v6.2h-4.4z"/></svg>';
 

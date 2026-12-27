@@ -23,15 +23,16 @@ export default async function CourseSelectionPage() {
   ]);
   const liveMap = new Map(liveCourses.map((c) => [c.slug, c]));
 
-  const nextOpenBatch = liveBatches.find((b) => b.is_open);
-  const formattedNextStartDate = nextOpenBatch?.start_date
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  const nextOpenBatch = liveBatches.find((b) => b.is_open && b.start_date >= today);
+  const formattedNextStartDate = nextOpenBatch
     ? new Date(`${nextOpenBatch.start_date}T00:00:00Z`).toLocaleDateString('en-GB', {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
         timeZone: 'UTC',
       })
-    : '9 December 2026';
+    : null;
   const nextScheduleText = nextOpenBatch?.schedule_text || 'Classes 7:30 PM to 8:30 PM IST';
 
   const mergedCourses = COURSE_LIST.map((course) => {
@@ -112,9 +113,13 @@ export default async function CourseSelectionPage() {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-7 text-xs sm:text-[13px] font-sans text-[#19181D]">
             <span className="inline-flex items-center gap-2.5">
               <span className="w-2 h-2 bg-[#FE6500] inline-block flex-none" />
-              <span>
-                Next batch starts <strong className="font-semibold">{formattedNextStartDate}</strong>
-              </span>
+              {formattedNextStartDate ? (
+                <span>
+                  Next batch starts <strong className="font-semibold">{formattedNextStartDate}</strong>
+                </span>
+              ) : (
+                <span>Next batch dates coming soon</span>
+              )}
             </span>
             <span className="text-[#5D5B62]">{nextScheduleText}</span>
             <span>
