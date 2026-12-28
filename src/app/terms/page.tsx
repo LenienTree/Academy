@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <PolicyPage title="Terms and Conditions" updated="27 December 2026">
+    <PolicyPage title="Terms and Conditions" updated="28 December 2026">
       <PolicySection title="1. What these terms cover">
         <p>
           These terms apply when you register or pay for a Lenienttree Academy course on this
@@ -35,11 +35,11 @@ export default function TermsPage() {
         </p>
       </PolicySection>
 
-      <PolicySection title="4. Coupons">
+      <PolicySection title="4. Counsellor IDs">
         <p>
-          A coupon changes the course fee to the price shown at checkout. You can use one coupon per
-          registration. Coupons can expire or reach their limit. If you pre-register with a coupon,
-          your balance is worked out from the coupon price.
+          Our counsellor may give you an ID that lowers your course fee. Enter it at checkout to see
+          your price. You can use one ID per registration. An ID can expire or reach its limit. If you
+          pre-register with an ID, your balance is worked out from the lower price.
         </p>
       </PolicySection>
 

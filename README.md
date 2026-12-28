@@ -156,17 +156,20 @@ Access the production build at `http://localhost:3000`.
 
 ---
 
-## 💳 Payments & Coupons Setup
+## 💳 Payments & Counsellor IDs Setup
 
-Course price and pre-register amount live in `src/lib/register/pricing.ts`. Coupons are managed at `/admin/coupons`.
+Course price and pre-register amount live in `src/lib/register/pricing.ts`.
 
-Payments only need the two Cashfree keys. Each Cashfree order carries the full registration, so until the database is connected, registrations are in the Cashfree dashboard and the coupon field stays hidden. To save registrations in Supabase and turn on coupons, run `supabase/migrations/20261227_coupons_and_cashfree.sql` in the Supabase SQL Editor first, then set `SUPABASE_SERVICE_ROLE_KEY` and `ADMIN_EMAILS`.
+Payments only need the two Cashfree keys. Each Cashfree order carries the full registration, so until the database is connected, registrations are in the Cashfree dashboard. To save registrations in Supabase and manage counsellor IDs at `/admin/coupons`, run `supabase/migrations/20261227_coupons_and_cashfree.sql` in the Supabase SQL Editor first, then set `SUPABASE_SERVICE_ROLE_KEY` and `ADMIN_EMAILS`.
+
+A counsellor ID (called a coupon in the code) changes the course price at checkout. `COUNSELLOR_IDS` holds IDs that work without the database. Setting it replaces the whole list, so include every ID you want to keep. This repository is public, so never write a real ID in it. IDs in `COUNSELLOR_IDS` are not listed at `/admin/coupons`; once the database is connected, create them there and delete the setting.
 
 Set these on the server: in `.env.local` for local runs, or with `npx wrangler secret put NAME` on Cloudflare.
 
 | Name | Value |
 | --- | --- |
 | `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY` | API keys from the Cashfree dashboard |
+| `COUNSELLOR_IDS` | Optional. IDs and the course price each one gives, such as `ID-ONE=8500,ID-TWO=9000` |
 | `CASHFREE_ENV` | Must match the keys. `production` on the live site (from `.env.production`), `sandbox` otherwise |
 | `SUPABASE_SERVICE_ROLE_KEY` | The `service_role` key, not the anon key |
 | `ADMIN_EMAILS` | Comma-separated emails that already have an admin login |

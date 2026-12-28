@@ -18,7 +18,7 @@ import {
 
 interface CheckoutFormProps {
   courseSlug: string;
-  /** Coupons live in the database, so the field stays hidden until that is connected. */
+  /** Shows the counsellor ID field. */
   acceptsCoupons: boolean;
   batches: { id: string; name: string; startDate: string; schedule: string }[];
 }
@@ -93,7 +93,7 @@ export function CheckoutForm({ courseSlug, acceptsCoupons, batches }: CheckoutFo
   const applyCoupon = async (event: React.FormEvent) => {
     event.preventDefault();
     const code = couponInput.trim();
-    if (!code) return setCouponError('Enter a coupon code.');
+    if (!code) return setCouponError('Enter the ID your counsellor gave you.');
 
     setErrors((prev) => ({ ...prev, coupon_code: undefined }));
     setIsCheckingCoupon(true);
@@ -111,7 +111,7 @@ export function CheckoutForm({ courseSlug, acceptsCoupons, batches }: CheckoutFo
         setCouponError(result.message);
       }
     } catch {
-      setCouponError('We could not check this code. Please try again.');
+      setCouponError('We could not check this ID. Please try again.');
     } finally {
       setIsCheckingCoupon(false);
     }
@@ -127,7 +127,7 @@ export function CheckoutForm({ courseSlug, acceptsCoupons, batches }: CheckoutFo
     };
     const { errors: found } = validateCheckout(payload);
     if (couponInput.trim()) {
-      found.coupon_code = 'Press Apply to use this code, or clear it.';
+      found.coupon_code = 'Press Apply to use this ID, or clear it.';
     }
     setErrors(found);
     const firstInvalid = Object.keys(found)[0];
@@ -242,7 +242,7 @@ export function CheckoutForm({ courseSlug, acceptsCoupons, batches }: CheckoutFo
           {coupon && (
             <div className="flex justify-between items-center gap-3">
               <dt>
-                Coupon <b className="font-mono">{coupon.code}</b>{' '}
+                Counsellor ID <b className="font-mono">{coupon.code}</b>{' '}
                 <button
                   type="button"
                   onClick={() => setCoupon(null)}
@@ -266,7 +266,7 @@ export function CheckoutForm({ courseSlug, acceptsCoupons, batches }: CheckoutFo
         {acceptsCoupons && !coupon && (
           <form onSubmit={applyCoupon} className="grid gap-1.5" noValidate>
             <label htmlFor="coupon_code" className={LABEL_CLASS}>
-              Coupon code
+              Counsellor ID (optional)
             </label>
             <div className="flex gap-2">
               <input

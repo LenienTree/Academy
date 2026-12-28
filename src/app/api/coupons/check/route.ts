@@ -10,7 +10,7 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error('Coupon check failed:', err);
     return NextResponse.json(
-      { ok: false, message: 'We could not check this code. Please try again.' },
+      { ok: false, message: 'We could not check this ID. Please try again.' },
       { status: 500 }
     );
   }

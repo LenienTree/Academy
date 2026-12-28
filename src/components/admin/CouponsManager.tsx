@@ -68,17 +68,17 @@ export function CouponsManager({ coupons }: { coupons: CouponRow[] }) {
   return (
     <div className="grid gap-7">
       <div className="grid gap-1">
-        <h2 className="text-2xl">Coupon codes</h2>
+        <h2 className="text-2xl">Counsellor IDs</h2>
         <p className="text-sm text-[#5D5B62]">
-          A coupon changes the {formatInr(COURSE_PRICE_INR)} course fee to the price you set. Changes
-          here go live straight away.
+          A counsellor ID changes the {formatInr(COURSE_PRICE_INR)} course fee to the price you set.
+          Changes here go live straight away.
         </p>
       </div>
 
       <form onSubmit={handleCreate} className="grid sm:grid-cols-2 gap-4 p-5 border border-[#19181D]/25">
         <div className="sm:col-span-2 grid gap-1.5">
           <label htmlFor="coupon-code" className={LABEL_CLASS}>
-            Code
+            Counsellor ID
           </label>
           <div className="flex gap-2">
             <input
@@ -87,7 +87,7 @@ export function CouponsManager({ coupons }: { coupons: CouponRow[] }) {
               maxLength={32}
               value={form.code}
               onChange={(e) => setField('code', e.target.value.toUpperCase())}
-              placeholder="Type a code or generate one"
+              placeholder="Type an ID or generate one"
               className={`${INPUT_CLASS} font-mono`}
             />
             <button
@@ -102,7 +102,7 @@ export function CouponsManager({ coupons }: { coupons: CouponRow[] }) {
 
         <div className="sm:col-span-2 grid gap-1.5">
           <label htmlFor="coupon-price" className={LABEL_CLASS}>
-            Course price with this coupon (₹)
+            Course price with this ID (₹)
           </label>
           <input
             id="coupon-price"
@@ -156,21 +156,21 @@ export function CouponsManager({ coupons }: { coupons: CouponRow[] }) {
             disabled={isPending}
             className="px-5 py-2.5 bg-[#FE6500] border border-[#19181D] text-sm font-semibold cursor-pointer disabled:opacity-50"
           >
-            {isPending ? 'Saving…' : 'Create coupon'}
+            {isPending ? 'Saving…' : 'Create ID'}
           </button>
         </div>
       </form>
 
       {coupons.length === 0 ? (
         <p className="p-6 text-center text-sm text-[#5D5B62] border border-dashed border-[#19181D]/30">
-          No coupons yet. Create the first one above.
+          No counsellor IDs yet. Create the first one above.
         </p>
       ) : (
         <div className="overflow-x-auto border border-[#19181D]/25">
           <table className="w-full text-sm text-left">
             <thead className="bg-[#EBDBCD] text-xs uppercase tracking-wider">
               <tr>
-                {['Code', 'Price', 'Paid uses', 'Last day', 'Status', ''].map((heading) => (
+                {['ID', 'Price', 'Paid uses', 'Last day', 'Status', ''].map((heading) => (
                   <th key={heading} scope="col" className="px-4 py-2.5 font-semibold whitespace-nowrap">
                     {heading}
                   </th>

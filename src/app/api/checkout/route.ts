@@ -82,6 +82,7 @@ export async function POST(request: Request) {
         course.title,
         values.payment_option === 'full' ? 'Full payment' : 'Pre-registration',
         `Balance ${quote.balanceInr}`,
+        values.coupon_code ? `Counsellor ID ${values.coupon_code}` : 'No counsellor ID',
         batch ? `Batch ${batch.start_date}` : 'Batch not set',
       ].join(', '),
       tags: toOrderTags(registration),

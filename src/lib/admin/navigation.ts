@@ -62,10 +62,10 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   },
   {
     id: 'coupons',
-    label: 'Coupons',
+    label: 'Counsellor IDs',
     href: '/admin/coupons',
     group: 'Operations',
-    description: 'Create coupon codes and see how often each was used',
+    description: 'Create counsellor IDs and see how often each was used',
     hidePreview: true,
   },
 ];

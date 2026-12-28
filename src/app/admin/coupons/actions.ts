@@ -21,7 +21,7 @@ export interface NewCoupon {
 
 type ActionResult = { error?: string };
 
-const NOT_ALLOWED = 'Only an admin listed in ADMIN_EMAILS can change coupons.';
+const NOT_ALLOWED = 'Only an admin listed in ADMIN_EMAILS can change counsellor IDs.';
 
 export async function createCoupon(input: NewCoupon): Promise<ActionResult> {
   if (!isListedAdmin(await getSignedInEmail())) return { error: NOT_ALLOWED };
@@ -30,7 +30,7 @@ export async function createCoupon(input: NewCoupon): Promise<ActionResult> {
   const finalPriceInr = Number(input.finalPriceInr);
   const maxUses = Number(input.maxUses);
   if (!COUPON_CODE_PATTERN.test(code)) {
-    return { error: 'Use 3 to 32 letters, numbers or hyphens for the code.' };
+    return { error: 'Use 3 to 32 letters, numbers or hyphens for the ID.' };
   }
   if (
     !Number.isInteger(finalPriceInr) ||
@@ -62,7 +62,7 @@ export async function createCoupon(input: NewCoupon): Promise<ActionResult> {
   if (error?.code === '23505') return { error: `${code} already exists.` };
   if (error) {
     console.error('Could not create coupon:', error);
-    return { error: 'Could not save the coupon. Please try again.' };
+    return { error: 'Could not save the ID. Please try again.' };
   }
 
   revalidatePath('/admin/coupons');
@@ -78,7 +78,7 @@ export async function setCouponActive(id: string, isActive: boolean): Promise<Ac
     .eq('id', String(id));
   if (error) {
     console.error('Could not update coupon:', error);
-    return { error: 'Could not update the coupon. Please try again.' };
+    return { error: 'Could not update the ID. Please try again.' };
   }
 
   revalidatePath('/admin/coupons');

@@ -12,8 +12,8 @@ export default async function AdminCouponsPage() {
   if (!isListedAdmin(await getSignedInEmail())) {
     return (
       <Notice>
-        Coupons change what students pay, so only listed admins can manage them. Add your login
-        email to <code>ADMIN_EMAILS</code> in the server settings, then reload this page.
+        Counsellor IDs change what students pay, so only listed admins can manage them. Add your
+        login email to <code>ADMIN_EMAILS</code> in the server settings, then reload this page.
       </Notice>
     );
   }
@@ -36,7 +36,7 @@ export default async function AdminCouponsPage() {
     console.error('Could not load coupons:', error);
     return (
       <Notice>
-        Coupons could not be loaded. If this is a new setup, run{' '}
+        Counsellor IDs could not be loaded. If this is a new setup, run{' '}
         <code>supabase/migrations/20261227_coupons_and_cashfree.sql</code> in the Supabase SQL
         Editor first.
       </Notice>
