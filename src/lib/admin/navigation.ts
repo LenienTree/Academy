@@ -61,6 +61,14 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     badge: 'Courses',
   },
   {
+    id: 'pricing',
+    label: 'Pricing',
+    href: '/admin/pricing',
+    group: 'Operations',
+    description: 'Course fee and pre-registration amount',
+    hidePreview: true,
+  },
+  {
     id: 'coupons',
     label: 'Counsellor IDs',
     href: '/admin/coupons',

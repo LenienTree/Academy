@@ -1,19 +1,24 @@
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 import { PolicyPage, PolicySection } from '@/components/common/PolicyPage';
 import { SUPPORT_EMAIL } from '@/data/academyData';
-import { formatInr, PRE_REGISTER_INR } from '@/lib/register/pricing';
+import { getPricing } from '@/lib/pricingStore';
+import { formatInr } from '@/lib/register/pricing';
 
 export const metadata: Metadata = {
   title: 'Refunds and Cancellations | Lenienttree Academy',
   description: 'When Lenienttree Academy refunds course payments, and how long it takes.',
 };
 
-export default function RefundsPage() {
+export default async function RefundsPage() {
+  await connection();
+  const pricing = await getPricing();
+
   return (
     <PolicyPage title="Refunds and Cancellations" updated="27 December 2026">
       <PolicySection title="If you cancel">
         <p>
-          The {formatInr(PRE_REGISTER_INR)} pre-registration payment holds your seat and is not
+          The {formatInr(pricing.preRegisterInr)} pre-registration payment holds your seat and is not
           refundable. Full course payments are also not refundable. Please read the syllabus and
           check any batch dates shown before you pay.
         </p>

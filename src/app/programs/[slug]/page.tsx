@@ -2,22 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { PROGRAMS, TBA } from "@/data/academyData";
 import { COURSES_DATA } from "@/lib/register/courses";
-import { COURSE_PRICE_INR, PRE_REGISTER_INR, formatInr } from "@/lib/register/pricing";
+import { getPricing } from "@/lib/pricingStore";
+import { formatInr } from "@/lib/register/pricing";
 import { CourseScheduleOverview } from "@/components/common/CourseScheduleOverview";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
-}
-
-export function generateStaticParams() {
-  return [
-    { slug: "live-classes" },
-    { slug: "offline-internship" },
-    { slug: "career-accelerator" },
-    { slug: "full-stack-ai" },
-  ];
 }
 
 export async function generateMetadata({
@@ -39,6 +32,7 @@ export async function generateMetadata({
 }
 
 export default async function ProgramPage({ params }: PageProps) {
+  await connection();
   const { slug } = await params;
   const program = PROGRAMS.find((p) => p.key === slug);
 
@@ -46,6 +40,17 @@ export default async function ProgramPage({ params }: PageProps) {
     notFound();
   }
 
+  const pricing = await getPricing();
+  const facts =
+    slug === "live-classes"
+      ? [
+          ...program.facts,
+          {
+            label: "Fee",
+            value: `${formatInr(pricing.courseInr)}, or ${formatInr(pricing.preRegisterInr)} to pre-register`,
+          },
+        ]
+      : program.facts;
   const isLiveClasses = slug === "live-classes" || slug === "full-stack-ai";
   // "Live classes" covers every course, so let the student pick one first.
   const registerHref =
@@ -133,7 +138,7 @@ export default async function ProgramPage({ params }: PageProps) {
               )}
             </div>
             <dl className="facts">
-              {program.facts.map((f, i) => (
+              {facts.map((f, i) => (
                 <div className="frow" key={i}>
                   <dt>{f.label}</dt>
                   <dd className={f.value === TBA ? "tba" : undefined}>
@@ -158,7 +163,7 @@ export default async function ProgramPage({ params }: PageProps) {
             <div className="vsec-grid items-center">
               <h2>One price, everything included.</h2>
               <div className="grid gap-5 justify-items-start">
-                <p className="h2">{formatInr(COURSE_PRICE_INR)}</p>
+                <p className="h2">{formatInr(pricing.courseInr)}</p>
                 <ul className="grid gap-2 list-disc pl-5">
                   <li>All live sessions and mentor-reviewed labs</li>
                   <li>Weekly exams, minor project and 10-day team hackathon</li>
@@ -168,7 +173,7 @@ export default async function ProgramPage({ params }: PageProps) {
                   Register now
                 </Link>
                 <p className="text-sm text-[var(--ink60)]">
-                  Or pay {formatInr(PRE_REGISTER_INR)} to pre-register and the rest before classes begin.
+                  Or pay {formatInr(pricing.preRegisterInr)} to pre-register and the rest before classes begin.
                 </p>
               </div>
             </div>

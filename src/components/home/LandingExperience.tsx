@@ -11,6 +11,7 @@ import { StateHeadsSection } from "@/components/sections/StateHeadsSection";
 import { BeInTheRoomSection } from "@/components/sections/BeInTheRoomSection";
 import { SpeakersJudgesSection } from "@/components/sections/SpeakersJudgesSection";
 import { ProgramsSection } from "@/components/sections/ProgramsSection";
+import type { Pricing } from "@/lib/register/pricing";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { ClosingCtaSection } from "@/components/sections/ClosingCtaSection";
 import { TestimonialModal } from "@/components/modals/TestimonialModal";
@@ -27,6 +28,7 @@ import type {
 } from "@/types/database";
 
 export interface LandingExperienceProps {
+  pricing: Pricing;
   siteConfig?: SiteConfig;
   events?: DbEventItem[];
   testimonials?: DbTestimonialItem[];
@@ -57,6 +59,7 @@ function ModalsHost() {
 }
 
 export function LandingExperience({
+  pricing,
   siteConfig,
   events,
   testimonials,
@@ -65,7 +68,7 @@ export function LandingExperience({
   judges,
   roomMentors,
   articlesSection,
-}: LandingExperienceProps = {}) {
+}: LandingExperienceProps) {
   return (
     <ModalProvider>
       <HeroSection siteConfig={siteConfig} />
@@ -77,7 +80,7 @@ export function LandingExperience({
       <BeInTheRoomSection mentors={roomMentors} />
       <SpeakersJudgesSection speakers={speakers} judges={judges} />
       <ProgramsSection />
-      <FaqSection />
+      <FaqSection pricing={pricing} />
       {articlesSection}
       <ClosingCtaSection />
       <ModalsHost />

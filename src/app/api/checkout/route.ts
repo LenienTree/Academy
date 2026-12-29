@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { checkCoupon } from '@/lib/coupons';
 import { createOrder, getCashfreeMode, isCashfreeConfigured } from '@/lib/payments/cashfree';
+import { getPricing } from '@/lib/pricingStore';
 import { randomCode } from '@/lib/randomCode';
 import { getOpenBatches, loadCourse } from '@/lib/register/loadCourse';
 import { getQuote } from '@/lib/register/pricing';
@@ -41,7 +42,14 @@ export async function POST(request: Request) {
       couponPriceInr = coupon.finalPriceInr;
     }
 
-    const quote = getQuote(values.payment_option, couponPriceInr);
+    const quote = getQuote(await getPricing(), values.payment_option, couponPriceInr);
+    // An admin can change the prices while this page is open.
+    if (body.shown_amount_inr !== undefined && body.shown_amount_inr !== quote.payNowInr) {
+      return NextResponse.json(
+        { message: 'The price has just changed. Reload this page to see the new amount.' },
+        { status: 409 }
+      );
+    }
     const id = crypto.randomUUID();
     const compactId = id.replaceAll('-', '');
     const orderId = `lta_${compactId}`;

@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
-import { COURSE_PRICE_INR } from '@/lib/register/pricing';
+import { DEFAULT_PRICING } from '@/lib/register/pricing';
 import type { SiteConfig, EventItem, TestimonialItem, StateHeadItem, SpeakerItem, JudgeItem, RoomCardItem, RoomMentorItem, AdminCourseConfigItem, AdminBatchConfigItem } from '@/types/database';
 
 // Helper to guarantee media URLs work even if bucket is private
@@ -390,7 +390,7 @@ const DEFAULT_ADMIN_COURSES: AdminCourseConfigItem[] = [
     duration_label: '30 DAYS',
     thumbnail_url: null,
     subtitle: 'Build a full stack app with React, Node.js, Express and Supabase, deployed live on AWS.',
-    price_inr: COURSE_PRICE_INR,
+    price_inr: DEFAULT_PRICING.courseInr,
     is_available: true,
     sort_order: 1,
   },
@@ -401,7 +401,7 @@ const DEFAULT_ADMIN_COURSES: AdminCourseConfigItem[] = [
     duration_label: '30 DAYS',
     thumbnail_url: null,
     subtitle: 'Live, practical training in VLSI, taught by the Lenienttree team.',
-    price_inr: COURSE_PRICE_INR,
+    price_inr: DEFAULT_PRICING.courseInr,
     is_available: true,
     sort_order: 2,
   },
@@ -412,7 +412,7 @@ const DEFAULT_ADMIN_COURSES: AdminCourseConfigItem[] = [
     duration_label: '30 DAYS',
     thumbnail_url: null,
     subtitle: 'Live, practical training in UI/UX design, taught by the Lenienttree team.',
-    price_inr: COURSE_PRICE_INR,
+    price_inr: DEFAULT_PRICING.courseInr,
     is_available: true,
     sort_order: 3,
   },
@@ -423,7 +423,7 @@ const DEFAULT_ADMIN_COURSES: AdminCourseConfigItem[] = [
     duration_label: '30 DAYS',
     thumbnail_url: null,
     subtitle: 'Live, practical training in AutoCAD, taught by the Lenienttree team.',
-    price_inr: COURSE_PRICE_INR,
+    price_inr: DEFAULT_PRICING.courseInr,
     is_available: true,
     sort_order: 4,
   },
@@ -434,7 +434,7 @@ const DEFAULT_ADMIN_COURSES: AdminCourseConfigItem[] = [
     duration_label: '30 DAYS',
     thumbnail_url: null,
     subtitle: 'Live, practical training in network & web security, taught by the Lenienttree team.',
-    price_inr: COURSE_PRICE_INR,
+    price_inr: DEFAULT_PRICING.courseInr,
     is_available: true,
     sort_order: 5,
   },

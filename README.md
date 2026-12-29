@@ -158,7 +158,7 @@ Access the production build at `http://localhost:3000`.
 
 ## 💳 Payments & Counsellor IDs Setup
 
-Course price and pre-register amount live in `src/lib/register/pricing.ts`.
+The course price and pre-register amount are set at `/admin/pricing` and kept in the Cloudflare KV binding `SETTINGS`. Until they are saved there, and outside Cloudflare, the defaults in `src/lib/register/pricing.ts` apply.
 
 Payments only need the two Cashfree keys. Each Cashfree order carries the full registration, so until the database is connected, registrations are in the Cashfree dashboard. To save registrations in Supabase and manage counsellor IDs at `/admin/coupons`, run `supabase/migrations/20261227_coupons_and_cashfree.sql` in the Supabase SQL Editor first, then set `SUPABASE_SERVICE_ROLE_KEY` and `ADMIN_EMAILS`.
 

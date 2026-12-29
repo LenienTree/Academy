@@ -1,5 +1,6 @@
 import { CouponsManager, type CouponRow } from '@/components/admin/CouponsManager';
 import { getSignedInEmail, isListedAdmin } from '@/lib/admin/access';
+import { getPricing } from '@/lib/pricingStore';
 import { createAdminClient, isAdminClientConfigured } from '@/lib/supabase/admin';
 
 function Notice({ children }: { children: React.ReactNode }) {
@@ -63,5 +64,5 @@ export default async function AdminCouponsPage() {
     isActive: c.is_active,
   }));
 
-  return <CouponsManager coupons={rows} />;
+  return <CouponsManager coupons={rows} pricing={await getPricing()} />;
 }

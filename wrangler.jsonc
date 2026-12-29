@@ -23,6 +23,13 @@
 			"service": "academy"
 		}
 	],
+	"kv_namespaces": [
+		{
+			// Prices saved at /admin/pricing.
+			"binding": "SETTINGS",
+			"id": "bdadb5634e024013abe7a7de098d4bc9"
+		}
+	],
 	"images": {
 		"binding": "IMAGES"
 	},

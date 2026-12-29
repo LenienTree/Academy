@@ -4,10 +4,10 @@ import { revalidatePath } from 'next/cache';
 import { getSignedInEmail, isListedAdmin } from '@/lib/admin/access';
 import {
   COUPON_CODE_PATTERN,
-  COURSE_PRICE_INR,
-  PRE_REGISTER_INR,
   formatInr,
+  isCouponPrice,
 } from '@/lib/register/pricing';
+import { getPricing } from '@/lib/pricingStore';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export interface NewCoupon {
@@ -32,13 +32,10 @@ export async function createCoupon(input: NewCoupon): Promise<ActionResult> {
   if (!COUPON_CODE_PATTERN.test(code)) {
     return { error: 'Use 3 to 32 letters, numbers or hyphens for the ID.' };
   }
-  if (
-    !Number.isInteger(finalPriceInr) ||
-    finalPriceInr < PRE_REGISTER_INR ||
-    finalPriceInr >= COURSE_PRICE_INR
-  ) {
+  const pricing = await getPricing();
+  if (!isCouponPrice(pricing, finalPriceInr)) {
     return {
-      error: `Set a price from ${formatInr(PRE_REGISTER_INR)} to just under ${formatInr(COURSE_PRICE_INR)}.`,
+      error: `Set a price from ${formatInr(pricing.preRegisterInr)} to just under ${formatInr(pricing.courseInr)}.`,
     };
   }
   if (!Number.isInteger(maxUses) || maxUses < 0) {

@@ -5,7 +5,8 @@ import type { Metadata } from 'next';
 import { CourseIllustration } from '@/components/register/CourseIllustration';
 import { CourseScheduleOverview } from '@/components/common/CourseScheduleOverview';
 import { loadCourse } from '@/lib/register/loadCourse';
-import { COURSE_PRICE_INR, PRE_REGISTER_INR, formatInr } from '@/lib/register/pricing';
+import { getPricing } from '@/lib/pricingStore';
+import { formatInr } from '@/lib/register/pricing';
 
 interface CoursePageProps {
   params: Promise<{ slug: string }>;
@@ -25,11 +26,12 @@ export default async function CourseSyllabusPage({ params }: CoursePageProps) {
   const course = await loadCourse((await params).slug);
   if (!course) redirect('/register');
 
+  const pricing = await getPricing();
   const checkoutHref = `/register/course/${course.slug}/checkout`;
   const price = (
     <span className="text-sm text-[#5D5B62]">
-      <strong className="text-[#19181D]">{formatInr(COURSE_PRICE_INR)}</strong>, or{' '}
-      {formatInr(PRE_REGISTER_INR)} to pre-register
+      <strong className="text-[#19181D]">{formatInr(pricing.courseInr)}</strong>, or{' '}
+      {formatInr(pricing.preRegisterInr)} to pre-register
     </span>
   );
 

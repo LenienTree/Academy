@@ -1,6 +1,7 @@
 import 'server-only';
+import { getPricing } from '@/lib/pricingStore';
 import { createAdminClient, isAdminClientConfigured } from '@/lib/supabase/admin';
-import { COUPON_CODE_PATTERN, COURSE_PRICE_INR, PRE_REGISTER_INR } from '@/lib/register/pricing';
+import { COUPON_CODE_PATTERN, isCouponPrice } from '@/lib/register/pricing';
 
 // On the website, a coupon code is called a "counsellor ID".
 
@@ -17,9 +18,8 @@ export function acceptsCoupons(): boolean {
 /** Reads COUNSELLOR_IDS, "ID=course price" pairs split by commas. It works without the database. */
 function getPriceFromSettings(code: string): number | null {
   const pairs = (process.env.COUNSELLOR_IDS ?? '').split(',').map((pair) => pair.split('='));
-  const price = Number(pairs.find(([id]) => id.trim().toUpperCase() === code)?.[1]);
-  const isUsable = Number.isInteger(price) && price >= PRE_REGISTER_INR && price < COURSE_PRICE_INR;
-  return isUsable ? price : null;
+  const price = pairs.find(([id]) => id.trim().toUpperCase() === code)?.[1];
+  return price === undefined ? null : Number(price);
 }
 
 export async function checkCoupon(rawCode: string): Promise<CouponResult> {
@@ -27,7 +27,12 @@ export async function checkCoupon(rawCode: string): Promise<CouponResult> {
   if (!COUPON_CODE_PATTERN.test(code)) return NOT_VALID;
 
   const settingsPrice = getPriceFromSettings(code);
-  if (settingsPrice !== null) return { ok: true, code, finalPriceInr: settingsPrice };
+  const pricing = await getPricing();
+  if (settingsPrice !== null) {
+    return isCouponPrice(pricing, settingsPrice)
+      ? { ok: true, code, finalPriceInr: settingsPrice }
+      : NOT_VALID;
+  }
 
   if (!isAdminClientConfigured()) return NOT_VALID;
 
@@ -40,7 +45,7 @@ export async function checkCoupon(rawCode: string): Promise<CouponResult> {
     .maybeSingle();
   if (error) throw new Error(`Coupon lookup failed: ${error.message}`);
 
-  if (!coupon || !coupon.is_active || coupon.final_price_inr >= COURSE_PRICE_INR) {
+  if (!coupon || !coupon.is_active || !isCouponPrice(pricing, coupon.final_price_inr)) {
     return NOT_VALID;
   }
   if (coupon.expires_at && new Date(coupon.expires_at) <= new Date()) {

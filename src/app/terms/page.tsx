@@ -1,15 +1,20 @@
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 import Link from 'next/link';
 import { PolicyPage, PolicySection } from '@/components/common/PolicyPage';
 import { SUPPORT_EMAIL } from '@/data/academyData';
-import { COURSE_PRICE_INR, formatInr, PRE_REGISTER_INR } from '@/lib/register/pricing';
+import { getPricing } from '@/lib/pricingStore';
+import { formatInr } from '@/lib/register/pricing';
 
 export const metadata: Metadata = {
   title: 'Terms and Conditions | Lenienttree Academy',
   description: 'The terms for registering and paying for a Lenienttree Academy course.',
 };
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  await connection();
+  const pricing = await getPricing();
+
   return (
     <PolicyPage title="Terms and Conditions" updated="28 December 2026">
       <PolicySection title="1. What these terms cover">
@@ -29,8 +34,8 @@ export default function TermsPage() {
 
       <PolicySection title="3. Fees">
         <p>
-          The course fee is {formatInr(COURSE_PRICE_INR)}. You can pay it in full, or pay{' '}
-          {formatInr(PRE_REGISTER_INR)} to pre-register and the balance before classes begin. All
+          The course fee is {formatInr(pricing.courseInr)}. You can pay it in full, or pay{' '}
+          {formatInr(pricing.preRegisterInr)} to pre-register and the balance before classes begin. All
           prices are in Indian rupees. The checkout page shows your exact total before you pay.
         </p>
       </PolicySection>

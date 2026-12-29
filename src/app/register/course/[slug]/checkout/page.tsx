@@ -4,6 +4,7 @@ import { connection } from 'next/server';
 import type { Metadata } from 'next';
 import { CheckoutForm } from '@/components/register/CheckoutForm';
 import { acceptsCoupons } from '@/lib/coupons';
+import { getPricing } from '@/lib/pricingStore';
 import { getOpenBatches, loadCourse } from '@/lib/register/loadCourse';
 
 export const metadata: Metadata = {
@@ -29,6 +30,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ slug:
       </div>
       <CheckoutForm
         courseSlug={course.slug}
+        pricing={await getPricing()}
         acceptsCoupons={acceptsCoupons()}
         batches={batches.map((b) => ({
           id: b.id,

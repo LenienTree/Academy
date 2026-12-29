@@ -5,7 +5,8 @@ import { connection } from 'next/server';
 import { COURSE_LIST } from '@/lib/register/courses';
 import { getAdminCourses, getAdminBatches } from '@/lib/data';
 import { getTodayInIndia } from '@/lib/register/loadCourse';
-import { formatInr, COURSE_PRICE_INR, PRE_REGISTER_INR } from '@/lib/register/pricing';
+import { getPricing } from '@/lib/pricingStore';
+import { formatInr } from '@/lib/register/pricing';
 import { CourseIllustration } from '@/components/register/CourseIllustration';
 
 export const dynamic = 'force-dynamic';
@@ -18,9 +19,10 @@ export const metadata: Metadata = {
 
 export default async function CourseSelectionPage() {
   await connection();
-  const [liveCourses, liveBatches] = await Promise.all([
+  const [liveCourses, liveBatches, pricing] = await Promise.all([
     getAdminCourses(),
     getAdminBatches(),
+    getPricing(),
   ]);
   const liveMap = new Map(liveCourses.map((c) => [c.slug, c]));
 
@@ -56,7 +58,7 @@ export default async function CourseSelectionPage() {
     },
     {
       num: '03',
-      text: `Pay ${formatInr(PRE_REGISTER_INR)} to pre-register, or pay in full.`,
+      text: `Pay ${formatInr(pricing.preRegisterInr)} to pre-register, or pay in full.`,
     },
     {
       num: '04',
@@ -124,8 +126,8 @@ export default async function CourseSelectionPage() {
             </span>
             <span className="text-[#5D5B62]">{nextScheduleText}</span>
             <span>
-              Fee <strong className="font-semibold">{formatInr(COURSE_PRICE_INR)}</strong>, or{' '}
-              {formatInr(PRE_REGISTER_INR)} to pre-register
+              Fee <strong className="font-semibold">{formatInr(pricing.courseInr)}</strong>, or{' '}
+              {formatInr(pricing.preRegisterInr)} to pre-register
             </span>
           </div>
         </section>

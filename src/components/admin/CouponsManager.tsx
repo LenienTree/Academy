@@ -3,7 +3,7 @@
 import React, { useState, useTransition } from 'react';
 import { createCoupon, setCouponActive } from '@/app/admin/coupons/actions';
 import { randomCode } from '@/lib/randomCode';
-import { COURSE_PRICE_INR, PRE_REGISTER_INR, formatInr } from '@/lib/register/pricing';
+import { formatInr, type Pricing } from '@/lib/register/pricing';
 
 export interface CouponRow {
   id: string;
@@ -28,7 +28,7 @@ function getStatus(coupon: CouponRow): string {
   return 'Active';
 }
 
-export function CouponsManager({ coupons }: { coupons: CouponRow[] }) {
+export function CouponsManager({ coupons, pricing }: { coupons: CouponRow[]; pricing: Pricing }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState('');
   const [copiedId, setCopiedId] = useState('');
@@ -70,7 +70,7 @@ export function CouponsManager({ coupons }: { coupons: CouponRow[] }) {
       <div className="grid gap-1">
         <h2 className="text-2xl">Counsellor IDs</h2>
         <p className="text-sm text-[#5D5B62]">
-          A counsellor ID changes the {formatInr(COURSE_PRICE_INR)} course fee to the price you set.
+          A counsellor ID changes the {formatInr(pricing.courseInr)} course fee to the price you set.
           Changes here go live straight away.
         </p>
       </div>
@@ -108,8 +108,8 @@ export function CouponsManager({ coupons }: { coupons: CouponRow[] }) {
             id="coupon-price"
             type="number"
             required
-            min={PRE_REGISTER_INR}
-            max={COURSE_PRICE_INR - 1}
+            min={pricing.preRegisterInr}
+            max={pricing.courseInr - 1}
             value={form.price}
             onChange={(e) => setField('price', e.target.value)}
             className={INPUT_CLASS}

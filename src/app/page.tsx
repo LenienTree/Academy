@@ -11,12 +11,13 @@ import {
   getJudges,
   getRoomMentors,
 } from "@/lib/data";
+import { getPricing } from "@/lib/pricingStore";
 import { SITE_DATA } from "@/lib/site";
 
 export default async function HomePage() {
   await connection();
   // Fetch from Supabase with safe internal fallbacks
-  const [siteConfig, events, testimonials, stateHeads, speakers, judges, roomMentors] =
+  const [siteConfig, events, testimonials, stateHeads, speakers, judges, roomMentors, pricing] =
     await Promise.all([
       getSiteConfig(),
       getEvents(),
@@ -25,11 +26,13 @@ export default async function HomePage() {
       getSpeakers(),
       getJudges(),
       getRoomMentors(),
+      getPricing(),
     ]);
 
   return (
     <>
       <LandingExperience
+        pricing={pricing}
         siteConfig={siteConfig}
         events={events}
         testimonials={testimonials}

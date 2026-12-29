@@ -4,10 +4,10 @@ import React, { useEffect, useState } from 'react';
 import { LockKeyhole } from 'lucide-react';
 import { onReturnFromCashfree, openCashfree } from '@/lib/payments/openCashfree';
 import {
-  COURSE_PRICE_INR,
   formatInr,
   getQuote,
   type PaymentOption,
+  type Pricing,
 } from '@/lib/register/pricing';
 import {
   APPLICANT_ROLES,
@@ -18,6 +18,7 @@ import {
 
 interface CheckoutFormProps {
   courseSlug: string;
+  pricing: Pricing;
   /** Shows the counsellor ID field. */
   acceptsCoupons: boolean;
   batches: { id: string; name: string; startDate: string; schedule: string }[];
@@ -59,7 +60,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   );
 }
 
-export function CheckoutForm({ courseSlug, acceptsCoupons, batches }: CheckoutFormProps) {
+export function CheckoutForm({ courseSlug, pricing, acceptsCoupons, batches }: CheckoutFormProps) {
   const [details, setDetails] = useState({
     full_name: '',
     email: '',
@@ -78,8 +79,8 @@ export function CheckoutForm({ courseSlug, acceptsCoupons, batches }: CheckoutFo
 
   useEffect(() => onReturnFromCashfree(() => setPayingWith(null)), []);
 
-  const preregister = getQuote('preregister', coupon?.finalPriceInr);
-  const full = getQuote('full', coupon?.finalPriceInr);
+  const preregister = getQuote(pricing, 'preregister', coupon?.finalPriceInr);
+  const full = getQuote(pricing, 'full', coupon?.finalPriceInr);
   const isBusy = payingWith !== null || isCheckingCoupon;
 
   const setDetail = (name: keyof typeof details, value: string) => {
@@ -124,6 +125,7 @@ export function CheckoutForm({ courseSlug, acceptsCoupons, batches }: CheckoutFo
       course_slug: courseSlug,
       coupon_code: coupon?.code ?? '',
       payment_option: option,
+      shown_amount_inr: (option === 'full' ? full : preregister).payNowInr,
     };
     const { errors: found } = validateCheckout(payload);
     if (couponInput.trim()) {
@@ -237,7 +239,7 @@ export function CheckoutForm({ courseSlug, acceptsCoupons, batches }: CheckoutFo
         <dl className="grid gap-2 text-sm">
           <div className="flex justify-between">
             <dt>Course fee</dt>
-            <dd className={coupon ? 'line-through text-[#5D5B62]' : ''}>{formatInr(COURSE_PRICE_INR)}</dd>
+            <dd className={coupon ? 'line-through text-[#5D5B62]' : ''}>{formatInr(pricing.courseInr)}</dd>
           </div>
           {coupon && (
             <div className="flex justify-between items-center gap-3">
@@ -252,7 +254,7 @@ export function CheckoutForm({ courseSlug, acceptsCoupons, batches }: CheckoutFo
                   Remove
                 </button>
               </dt>
-              <dd>−{formatInr(COURSE_PRICE_INR - full.totalInr)}</dd>
+              <dd>−{formatInr(pricing.courseInr - full.totalInr)}</dd>
             </div>
           )}
           <div className="flex justify-between items-baseline pt-3 border-t border-[#19181D]/20">
